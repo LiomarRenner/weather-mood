@@ -41,7 +41,7 @@ export default [
       'prefer-const': 'error', // Use const for variables that are never reassigned
       'curly': ['error', 'multi-line'], // Braces required for multiline blocks; optional for single-line ones
 
-      // --- 2. THE "TAP" CORE (typing & immutability) ---
+      // --- 2. TYPING & IMMUTABILITY ---
       '@typescript-eslint/no-explicit-any': ['error', { fixToUnknown: true }], // No 'any', to keep strong typing. Suggests 'unknown' as the safer alternative.
       '@typescript-eslint/no-non-null-assertion': 'error', // No non-null assertion (!) to avoid runtime errors. Handle null/undefined explicitly.
       '@typescript-eslint/prefer-as-const': 'error', // Prefer 'as const' for literals that should be literal types, for immutability and type safety.
@@ -60,14 +60,14 @@ export default [
         },
   ],
 
-      // --- 3. FUNCTION ARCHITECTURE (elite engineering) ---
+      // --- 3. FUNCTION STRUCTURE ---
       'func-style': ['error', 'declaration', { allowArrowFunctions: false }], // Enforce 'function Name() {}' over arrow functions for named stack traces      
       'import/no-default-export': 'error', // No default exports, to keep import names consistent     
       'no-restricted-syntax': [ // No "import * as S". Every import must be explicit.
         'error',
         {
           selector: 'ImportNamespaceSpecifier',
-          message: 'Namespace imports (import * as) are not allowed in TAP. Use explicit named imports.',
+          message: 'Namespace imports (import * as) are not allowed. Use explicit named imports.',
         },
       ],
 
@@ -97,8 +97,8 @@ export default [
       }],
       'unicorn/no-thenable': 'error', // No "thenable" objects that are not real Promises, keeping async code predictable.
 
-      // --- 7. REACT HOOKS RULES (the view-model guardian) ---
-      'react-hooks/exhaustive-deps': 'error', // Ensures the view-models always react to dependency changes.
+      // --- 7. REACT HOOKS ---
+      'react-hooks/exhaustive-deps': 'error', // Hooks must list every value they depend on, so effects and memos see changes.
 
       // --- 8. NO MAGIC NUMBERS (anatomical/aesthetic constants) ---
       'no-magic-numbers': ['error', {  // No loose numbers. Enforces 'as const' in config files.
@@ -108,7 +108,7 @@ export default [
         detectObjects: false // Allow numbers in config objects that use 'as const'
       }],
 
-      // --- 10. ELITE REACT NATIVE RULES (performance & best practices) ---
+      // --- 9. REACT NATIVE RULES (performance & best practices) ---
       'react-native/no-inline-styles': 'error', // No inline styles. Styles live in style files or constants.
       'react-native/no-unused-styles': 'off', // Flags duplicate or unused styles (cleanup).
       'react-native/no-color-literals': 'error', // Colors must come from constants (pairs with the magic numbers rule).
