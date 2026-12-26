@@ -8,12 +8,23 @@ const ROOT = fileURLToPath(new URL('../../..', import.meta.url).href)
 const REGISTRY = join(ROOT, 'core/ui/ui-icon/types.ts')
 const SOURCE_DIRS = ['app', 'core', 'modules'] as const
 
-function registeredIconNames(): readonly string[] {
+function registryBlock(): string {
   const source = readFileSync(REGISTRY, 'utf8')
-  const block = /const ICONS = \{([\s\S]*?)\} as const/.exec(source)?.[1] ?? ''
-  return [...block.matchAll(/'([a-z-]+)':/g)].map(function (match) {
+  return /const ICONS = \{([\s\S]*?)\} as const/.exec(source)?.[1] ?? ''
+}
+
+function registeredIconNames(block: string): readonly string[] {
+  return [...block.matchAll(/^\s*['"]?([\w-]+)['"]?\s*:/gm)].map(function (match) {
     return match[1] ?? ''
   })
+}
+
+function isIconUsed(name: string, source: string): boolean {
+  const literal = `['"]${name}['"]`
+
+  // A UIIcon prop (name="sun", icon="drop") or a value in a typed UIIconName mapping
+  if (new RegExp(`\\b(?:name|icon)=${literal}`).test(source)) return true
+  return source.includes('UIIconName') && new RegExp(`:\\s*${literal}`).test(source)
 }
 
 function appSources(): readonly string[] {
@@ -35,17 +46,19 @@ function appSources(): readonly string[] {
 }
 
 describe('icon registry', () => {
-  const names = registeredIconNames()
+  const block = registryBlock()
+  const names = registeredIconNames(block)
   const sources = appSources()
 
-  it('parses the registry', () => {
-    expect(names.length).toBeGreaterThan(0)
+  it('parses every entry of the registry', () => {
     expect(relative(ROOT, REGISTRY)).toBe('core/ui/ui-icon/types.ts')
+    expect(names.length).toBeGreaterThan(0)
+    expect(names).toHaveLength(block.match(/:\s*\w+Icon\b/g)?.length ?? 0)
   })
 
   it.each(names)('uses the registered icon %s somewhere in the app', (name) => {
     const used = sources.some(function (source) {
-      return source.includes(`'${name}'`) || source.includes(`"${name}"`)
+      return isIconUsed(name, source)
     })
 
     expect(used).toBe(true)
