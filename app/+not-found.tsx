@@ -19,6 +19,7 @@ export default function NotFoundScreen(): ReactNode {
         <UIText color="textMuted" style={styles.centeredText}>
           The link may be broken or the page may have moved.
         </UIText>
+        {/* asChild hands the press and the link role to UIPressable; replace keeps the 404 off the back stack */}
         <Link href="/" replace asChild>
           <UIPressable style={styles.homeButton} accessibilityLabel="Go to the home screen">
             <UIView paddingX="lg" paddingY="sm">

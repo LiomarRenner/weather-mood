@@ -16,6 +16,7 @@ export {
 } from 'expo-router'
 
 export const unstable_settings = {
+  // Deep links and reloads on a nested route keep the tabs at the root of the stack
   initialRouteName: '(tabs)',
 }
 
