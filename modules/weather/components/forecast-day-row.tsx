@@ -15,6 +15,7 @@ import { CONDITION_ICONS } from './condition-icon'
 
 type ForecastDayRowProps = {
   readonly day: DailyForecast
+  // Position in the list: every row but the first gets a divider above it
   readonly index: number
   readonly unit: UnitSystem
 }
@@ -31,10 +32,10 @@ function ForecastDayRowComponent({ day, index, unit }: ForecastDayRowProps): Rea
       paddingY="sm"
       gap="md"
       accessible
-      accessibilityLabel={forecastDayAccessibilityLabel(day, index, unit)}
+      accessibilityLabel={forecastDayAccessibilityLabel(day, unit)}
     >
-      <UIText variant="label" weight={index === 0 ? 'extraBold' : 'medium'} style={styles.forecastDay}>
-        {dayLabel(day.date, index)}
+      <UIText variant="label" weight={day.isToday ? 'extraBold' : 'medium'} style={styles.forecastDay}>
+        {dayLabel(day)}
       </UIText>
       <UIIcon name={CONDITION_ICONS[day.condition]} color="tint" />
       <UIView style={styles.row} gap="xs">

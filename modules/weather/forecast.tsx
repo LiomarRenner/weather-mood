@@ -3,6 +3,7 @@ import { ScrollView } from 'react-native'
 import { useThemedStyles } from '@/core/theme'
 import { UIText } from '@/core/ui/ui-text'
 import { UIView } from '@/core/ui/ui-view'
+import { forecastTitle } from './commands'
 import { ForecastDayRow } from './components/forecast-day-row'
 import { ForecastEmpty, WeatherError, WeatherLoading } from './components/weather-status'
 import { createStyles } from './styles'
@@ -23,7 +24,7 @@ function ForecastList({ cityName, days, unit }: ForecastListProps): ReactNode {
       <UIView paddingX="lg" paddingY="xl" gap="lg">
         <UIView gap="xs">
           <UIText variant="title" accessibilityRole="header">{cityName}</UIText>
-          <UIText variant="label" color="textMuted">{`Next ${days.length} days`}</UIText>
+          <UIText variant="label" color="textMuted">{forecastTitle(days.length)}</UIText>
         </UIView>
         <UIView style={styles.forecastList} accessibilityRole="list">
           {days.map(function (day, index) {

@@ -30,6 +30,8 @@ export type WeatherByCity = Readonly<Partial<Record<CityId, CurrentWeather>>>
 export type DailyForecast = {
   // YYYY-MM-DD
   readonly date: string
+  // First day of the API response: today in the city's own timezone (timezone=auto)
+  readonly isToday: boolean
   readonly condition: WeatherCondition
   readonly maxCelsius: number
   readonly minCelsius: number

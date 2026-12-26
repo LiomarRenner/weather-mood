@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { dayLabel, forecastDayAccessibilityLabel, formatPrecipitationChance } from './commands'
+import { dayLabel, forecastDayAccessibilityLabel, forecastTitle, formatPrecipitationChance } from './commands'
 import { type DailyForecast } from './types'
 
-const SECOND_DAY = 1
+const WEEK = 7
 const DAY_CASES = [
   { date: '2026-12-27', label: 'Sunday' },
   { date: '2026-12-28', label: 'Monday' },
@@ -17,6 +17,7 @@ const RAIN_CASES = [
 
 const DAY: DailyForecast = {
   date: '2026-12-26',
+  isToday: true,
   condition: 'rain',
   maxCelsius: 12.4,
   minCelsius: 6.2,
@@ -24,16 +25,16 @@ const DAY: DailyForecast = {
 }
 
 describe('dayLabel', () => {
-  it('calls the first day Today, whatever its date', () => {
-    expect(dayLabel('2026-12-31', 0)).toBe('Today')
+  it('calls the API\'s first day Today, whatever its date', () => {
+    expect(dayLabel({ date: '2026-12-31', isToday: true })).toBe('Today')
   })
 
   it.each(DAY_CASES)('names $date as $label', ({ date, label }) => {
-    expect(dayLabel(date, SECOND_DAY)).toBe(label)
+    expect(dayLabel({ date, isToday: false })).toBe(label)
   })
 
   it('falls back to the raw date when it cannot be parsed', () => {
-    expect(dayLabel('not-a-date', SECOND_DAY)).toBe('not-a-date')
+    expect(dayLabel({ date: 'not-a-date', isToday: false })).toBe('not-a-date')
   })
 })
 
@@ -45,15 +46,22 @@ describe('formatPrecipitationChance', () => {
 
 describe('forecastDayAccessibilityLabel', () => {
   it('reads the whole row as one sentence', () => {
-    expect(forecastDayAccessibilityLabel(DAY, 0, 'metric')).toBe('Today, Rain, high 12°C, low 6°C, 90% chance of rain')
+    expect(forecastDayAccessibilityLabel(DAY, 'metric')).toBe('Today, Rain, high 12°C, low 6°C, 90% chance of rain')
   })
 
   it('follows the unit system', () => {
-    expect(forecastDayAccessibilityLabel(DAY, SECOND_DAY, 'imperial')).toBe('Saturday, Rain, high 54°F, low 43°F, 90% chance of rain')
+    expect(forecastDayAccessibilityLabel({ ...DAY, isToday: false }, 'imperial')).toBe('Saturday, Rain, high 54°F, low 43°F, 90% chance of rain')
   })
 
   it('says when the chance of rain is unknown', () => {
     const day = { ...DAY, precipitationChancePercent: null }
-    expect(forecastDayAccessibilityLabel(day, 0, 'metric')).toContain('chance of rain unknown')
+    expect(forecastDayAccessibilityLabel(day, 'metric')).toContain('chance of rain unknown')
+  })
+})
+
+describe('forecastTitle', () => {
+  it('counts the days, today included', () => {
+    expect(forecastTitle(WEEK)).toBe('7-day forecast')
+    expect(forecastTitle(1)).toBe('1-day forecast')
   })
 })
