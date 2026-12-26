@@ -1,6 +1,6 @@
 import { 
   HouseIcon, 
-  StorefrontIcon, 
+  CloudSunIcon, 
   DropIcon, 
   WindIcon, 
   ThermometerIcon, 
@@ -31,7 +31,7 @@ export const UI_ICON_COLORS = {
 
 const ICONS = {
   'house': HouseIcon,
-  'store-front': StorefrontIcon,
+  'cloud-sun': CloudSunIcon,
   'drop': DropIcon,
   'wind': WindIcon,
   'thermometer': ThermometerIcon,
