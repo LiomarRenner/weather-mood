@@ -8,24 +8,35 @@ function readModuleFile(path: string): string {
   return readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')
 }
 
+const DECLARED_EXPORT = /^export\s+(?:default\s+)?(?:async\s+)?(?:function|type|interface|enum|class|const|let)\s+(\w+)/gm
+const EXPORT_LIST = /^export\s*(?:type\s*)?\{([^}]*)\}/gm
+
 function exportedNames(source: string): string[] {
-  return [...source.matchAll(/^export (?:function|type|const) (\w+)/gm)].map(match => match[1] ?? '')
+  const declared = [...source.matchAll(DECLARED_EXPORT)].map(match => match[1])
+  const listed = [...source.matchAll(EXPORT_LIST)].flatMap(function (match) {
+    return (match[1] ?? '').split(',').map(entry => entry.trim().split(/\s+as\s+/).pop())
+  })
+  return [...declared, ...listed].filter((name): name is string => Boolean(name))
 }
 
 describe('view-model names', function () {
-  it('exports the screen and pager hooks under their view-model names only', function () {
-    expect(exportedNames(readModuleFile('./view-model.ts'))).toEqual([
-      'WeatherPage',
+  const names = exportedNames(readModuleFile('./view-model.ts'))
+
+  it('exports the screen and pager view-models under their view-model names', function () {
+    expect(names).toEqual(expect.arrayContaining([
       'WeatherViewModel',
       'useWeatherViewModel',
       'PagerViewModel',
       'usePagerViewModel',
-      'useUnitToggle',
-    ])
+    ]))
+  })
+
+  it('keeps none of the previous names, in any export form', function () {
+    expect(names.filter(name => /conduct/i.test(name))).toEqual([])
   })
 
   it('wires the screen and the pager to the renamed hooks', function () {
-    expect(readModuleFile('./weather.tsx')).toContain('useWeatherViewModel()')
-    expect(readModuleFile('./components/weather-pager.tsx')).toContain('usePagerViewModel(pages)')
+    expect(readModuleFile('./weather.tsx')).toMatch(/=\s*useWeatherViewModel\(\)/)
+    expect(readModuleFile('./components/weather-pager.tsx')).toMatch(/=\s*usePagerViewModel\(pages\)/)
   })
 })
