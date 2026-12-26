@@ -1,5 +1,5 @@
 /**
- * 💡 TAP: Technical Architecture Pattern
+ * Theme tokens: the color, spacing and typography values every screen reads.
  * Palette: Lost Time (Deep Space & Slate)
  * Typography: Cabinet Grotesk (Full Family)
  */
