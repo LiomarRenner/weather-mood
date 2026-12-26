@@ -23,8 +23,8 @@ jobs:
 
       - run: npm ci
 
-      - name: Lint (TAP rules)
-        run: npm run tap
+      - name: Lint
+        run: npm run lint
 
       - name: Typecheck
         run: npm run typecheck
