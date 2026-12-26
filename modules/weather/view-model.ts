@@ -1,5 +1,7 @@
-// view-model.ts: the Conductor. Wires store slices, actions and commands to the screen,
-// keeping weather.tsx and its components free of logic.
+// view-model.ts: the weather module's view-models (screen and pager). They read the store
+// slices, call the actions and commands, and hand weather.tsx and its components
+// ready-to-render data and callbacks, so those stay free of logic.
+// Beyond classic MVVM, the pager view-model also drives scroll-linked animations on the UI thread.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   useWindowDimensions,
@@ -26,13 +28,13 @@ export type WeatherPage = {
   readonly weather: CurrentWeather
 }
 
-export type WeatherConductor = {
+export type WeatherViewModel = {
   readonly status: RequestStatus
   readonly pages: readonly WeatherPage[]
   readonly retry: () => void
 }
 
-export function useWeatherConductor(): WeatherConductor {
+export function useWeatherViewModel(): WeatherViewModel {
   const status = useWeatherStatus()
   const weatherByCity = useWeatherByCity()
 
@@ -54,7 +56,7 @@ export function useWeatherConductor(): WeatherConductor {
   return { status, pages, retry }
 }
 
-export type PagerConductor = {
+export type PagerViewModel = {
   readonly pageWidth: number
   // Horizontal FlashList sizes its height from the items, so pages need an explicit height
   readonly pageHeight: number
@@ -66,7 +68,7 @@ export type PagerConductor = {
   readonly onMomentumScrollEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
 }
 
-export function usePagerConductor(pages: readonly WeatherPage[]): PagerConductor {
+export function usePagerViewModel(pages: readonly WeatherPage[]): PagerViewModel {
   const { width: pageWidth } = useWindowDimensions()
   const selectedCityId = useSelectedCityId()
   const [pageHeight, setPageHeight] = useState(0)

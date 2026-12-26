@@ -6,7 +6,7 @@ import { useThemedStyles } from '@/core/theme'
 import { UIView } from '@/core/ui/ui-view'
 import { useSelectedCityId } from '../state'
 import { createStyles } from '../styles'
-import { usePagerConductor, type WeatherPage as WeatherPageData } from '../view-model'
+import { usePagerViewModel, type WeatherPage as WeatherPageData } from '../view-model'
 import { PageIndicator } from './page-indicator'
 import { WeatherPage } from './weather-page'
 
@@ -37,7 +37,7 @@ function WeatherPagerComponent({ pages }: WeatherPagerProps): ReactNode {
     scrollHandler,
     backgroundStyle,
     onMomentumScrollEnd,
-  } = usePagerConductor(pages)
+  } = usePagerViewModel(pages)
 
   const renderItem = useCallback(function ({ item }: ListRenderItemInfo<WeatherPageData>) {
     return <WeatherPage page={item} width={pageWidth} height={pageHeight} />

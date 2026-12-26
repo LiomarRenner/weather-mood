@@ -97,8 +97,8 @@ export default [
       }],
       'unicorn/no-thenable': 'error', // No "thenable" objects that are not real Promises, keeping async code predictable.
 
-      // --- 7. REACT HOOKS RULES (the Conductor guardian) ---
-      'react-hooks/exhaustive-deps': 'error', // Ensures the Conductor always reacts to dependency changes.
+      // --- 7. REACT HOOKS RULES (the view-model guardian) ---
+      'react-hooks/exhaustive-deps': 'error', // Ensures the view-models always react to dependency changes.
 
       // --- 8. NO MAGIC NUMBERS (anatomical/aesthetic constants) ---
       'no-magic-numbers': ['error', {  // No loose numbers. Enforces 'as const' in config files.
