@@ -99,6 +99,10 @@ export function formatHumidity(percent: number): string {
   return `${roundForDisplay(percent)}%`
 }
 
+export function formatPrecipitationChance(percent: number | null): string {
+  return percent === null ? '–' : `${roundForDisplay(percent)}%`
+}
+
 // --- Mood ---
 
 type TemperatureBand = 'cold' | 'cool' | 'mild' | 'warm'
@@ -143,6 +147,31 @@ export function conditionLabel(condition: WeatherCondition): string {
 
 export function resolveConditionTheme(condition: WeatherCondition): ThemeOverride {
   return CONDITION_PALETTES[condition]
+}
+
+// Sunday first, matching Date.prototype.getUTCDay
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+
+// The first daily entry is today in the city's own timezone (the request uses
+// timezone=auto), so the label never depends on the device clock or timezone.
+export function dayLabel(date: string, index: number): string {
+  if (index === 0) return 'Today'
+  const weekday = WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]
+  return weekday ?? date
+}
+
+// One sentence per row for screen readers: "Today, Rain, high 12°C, low 6°C, 90% chance of rain"
+export function forecastDayAccessibilityLabel(day: DailyForecast, index: number, unit: UnitSystem): string {
+  const rain = day.precipitationChancePercent === null
+    ? 'chance of rain unknown'
+    : `${formatPrecipitationChance(day.precipitationChancePercent)} chance of rain`
+  return [
+    dayLabel(day.date, index),
+    conditionLabel(day.condition),
+    `high ${formatTemperature(day.maxCelsius, unit)}`,
+    `low ${formatTemperature(day.minCelsius, unit)}`,
+    rain,
+  ].join(', ')
 }
 
 // Index of the page that is (mostly) visible for a horizontal offset
