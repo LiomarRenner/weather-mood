@@ -72,3 +72,7 @@ npm test           # Vitest, pure functions only
 ```
 
 All three run on every pull request via GitHub Actions.
+
+## License
+
+Released under the MIT License. See [LICENSE](LICENSE).
