@@ -95,4 +95,37 @@ describe('createOpenMeteoWeatherService', () => {
     await expect(service.getForecast('tokyo')).rejects.toThrow('Aborted')
     expect(request).toHaveBeenCalledTimes(THREE_ATTEMPTS)
   })
+
+  it('retries a network failure', async () => {
+    const payload = await tokyoPayload()
+    const request = vi.fn<FetchLike>()
+      .mockRejectedValueOnce(new TypeError('Network request failed'))
+      .mockResolvedValueOnce(jsonResponse(payload))
+    const service = createOpenMeteoWeatherService({ fetch: request, retry: NO_WAIT })
+
+    await expect(service.getForecast('tokyo')).resolves.toEqual(payload)
+    expect(request).toHaveBeenCalledTimes(TWO_CALLS)
+  })
+
+  it('retries a 200 whose body is not JSON', async () => {
+    const payload = await tokyoPayload()
+    const request = vi.fn<FetchLike>()
+      .mockResolvedValueOnce(new Response('<html>Sign in to the network</html>', { status: HTTP.ok }))
+      .mockResolvedValueOnce(jsonResponse(payload))
+    const service = createOpenMeteoWeatherService({ fetch: request, retry: NO_WAIT })
+
+    await expect(service.getForecast('tokyo')).resolves.toEqual(payload)
+    expect(request).toHaveBeenCalledTimes(TWO_CALLS)
+  })
+
+  it('retries a 429 and then succeeds', async () => {
+    const payload = await tokyoPayload()
+    const request = vi.fn<FetchLike>()
+      .mockResolvedValueOnce(jsonResponse({}, HTTP.tooMany))
+      .mockResolvedValueOnce(jsonResponse(payload))
+    const service = createOpenMeteoWeatherService({ fetch: request, retry: NO_WAIT })
+
+    await expect(service.getForecast('tokyo')).resolves.toEqual(payload)
+    expect(request).toHaveBeenCalledTimes(TWO_CALLS)
+  })
 })
