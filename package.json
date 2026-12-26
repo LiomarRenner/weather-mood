@@ -54,5 +54,6 @@
     "typescript": "~5.9.2",
     "vitest": "^4.1.4"
   },
-  "private": true
+  "private": true,
+  "license": "MIT"
 }
