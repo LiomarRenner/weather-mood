@@ -1,7 +1,7 @@
 import { CITIES } from '../cities'
 import { type CityId } from '../types'
-import { CITY_FIXTURES, METRIC_CURRENT_UNITS } from './mock-fixtures'
-import { type OpenMeteoForecastResponse } from './open-meteo'
+import { CITY_FIXTURES, METRIC_CURRENT_UNITS, METRIC_DAILY_UNITS, type DayFixture } from './mock-fixtures'
+import { type OpenMeteoDaily, type OpenMeteoForecastResponse } from './open-meteo'
 import { type WeatherService } from './weather-service'
 
 export type MockWeatherServiceOptions = {
@@ -9,6 +9,8 @@ export type MockWeatherServiceOptions = {
   readonly latencyMs?: number
   // Forces every request to reject, to exercise the error and retry states
   readonly shouldFail?: boolean
+  // Rejects this many requests first, then answers normally (to exercise retries)
+  readonly failuresBeforeSuccess?: number
 }
 
 const DEFAULT_LATENCY_MS = 1200
@@ -20,16 +22,30 @@ function wait(durationMs: number): Promise<void> {
   })
 }
 
+// The API returns one array per variable rather than one object per day
+function toDailyColumns(days: readonly DayFixture[]): OpenMeteoDaily {
+  return {
+    time: days.map(day => day.date),
+    weather_code: days.map(day => day.code),
+    temperature_2m_max: days.map(day => day.max),
+    temperature_2m_min: days.map(day => day.min),
+    precipitation_probability_max: days.map(day => day.rain),
+  }
+}
+
 // Returns canned data shaped exactly like the Open-Meteo forecast response
 export function createMockWeatherService(options: MockWeatherServiceOptions = {}): WeatherService {
   const latencyMs = options.latencyMs ?? DEFAULT_LATENCY_MS
   const shouldFail = options.shouldFail ?? false
+  let failuresLeft = options.failuresBeforeSuccess ?? 0
 
-  async function getCurrentWeather(cityId: CityId): Promise<OpenMeteoForecastResponse> {
+  async function getForecast(cityId: CityId): Promise<OpenMeteoForecastResponse> {
     await wait(latencyMs)
 
     const city = CITIES.find(candidate => candidate.id === cityId)
-    if (shouldFail || !city) {
+    const failNow = failuresLeft > 0
+    if (failNow) failuresLeft -= 1
+    if (shouldFail || failNow || !city) {
       throw new Error(`Mock weather request failed for ${cityId}`)
     }
 
@@ -45,8 +61,10 @@ export function createMockWeatherService(options: MockWeatherServiceOptions = {}
       elevation: fixture.elevation,
       current_units: METRIC_CURRENT_UNITS,
       current: fixture.current,
+      daily_units: METRIC_DAILY_UNITS,
+      daily: toDailyColumns(fixture.daily),
     }
   }
 
-  return { getCurrentWeather }
+  return { getForecast }
 }

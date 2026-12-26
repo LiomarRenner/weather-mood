@@ -2,7 +2,13 @@
 import { type ThemeOverride } from '@/core/theme/tokens'
 import { CONDITION_PALETTES } from './palettes'
 import { type OpenMeteoForecastResponse } from './service/open-meteo'
-import { type CityId, type CurrentWeather, type UnitSystem, type WeatherCondition } from './types'
+import {
+  type CityId,
+  type CurrentWeather,
+  type DailyForecast,
+  type UnitSystem,
+  type WeatherCondition,
+} from './types'
 
 // --- Open-Meteo -> domain ---
 
@@ -32,6 +38,27 @@ export function toCurrentWeather(cityId: CityId, response: OpenMeteoForecastResp
     humidityPercent: current.relative_humidity_2m,
     windSpeedKmh: current.wind_speed_10m,
   }
+}
+
+// Zips the API's index-aligned daily arrays into one object per day. Days without a
+// weather code or temperatures are dropped; a missing rain chance stays null.
+export function toDailyForecast(response: OpenMeteoForecastResponse): readonly DailyForecast[] {
+  const { daily } = response
+
+  return daily.time.flatMap(function (date, index) {
+    const code = daily.weather_code[index]
+    const maxCelsius = daily.temperature_2m_max[index]
+    const minCelsius = daily.temperature_2m_min[index]
+    if (code == null || maxCelsius == null || minCelsius == null) return []
+
+    return [{
+      date,
+      condition: mapWeatherCode(code),
+      maxCelsius,
+      minCelsius,
+      precipitationChancePercent: daily.precipitation_probability_max[index] ?? null,
+    }]
+  })
 }
 
 // --- Units ---

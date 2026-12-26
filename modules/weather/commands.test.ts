@@ -15,7 +15,7 @@ import {
   toggleUnitSystem,
 } from './commands'
 import { CONDITION_PALETTES } from './palettes'
-import { CITY_FIXTURES, METRIC_CURRENT_UNITS } from './service/mock-fixtures'
+import { CITY_FIXTURES, METRIC_CURRENT_UNITS, METRIC_DAILY_UNITS } from './service/mock-fixtures'
 import { type OpenMeteoForecastResponse } from './service/open-meteo'
 
 // Numbers live in case objects so the no-magic-numbers rule stays on in tests too
@@ -95,6 +95,8 @@ describe('toCurrentWeather', () => {
       elevation: 0,
       current_units: METRIC_CURRENT_UNITS,
       current,
+      daily_units: METRIC_DAILY_UNITS,
+      daily: { time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: [], precipitation_probability_max: [] },
     }
 
     expect(toCurrentWeather('london', response)).toEqual({

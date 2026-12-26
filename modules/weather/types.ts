@@ -25,3 +25,16 @@ export type CurrentWeather = {
 }
 
 export type WeatherByCity = Readonly<Partial<Record<CityId, CurrentWeather>>>
+
+// One day of the forecast, local to the city. Always metric, like CurrentWeather.
+export type DailyForecast = {
+  // YYYY-MM-DD
+  readonly date: string
+  readonly condition: WeatherCondition
+  readonly maxCelsius: number
+  readonly minCelsius: number
+  // Null when the API has no value for that day
+  readonly precipitationChancePercent: number | null
+}
+
+export type ForecastByCity = Readonly<Partial<Record<CityId, readonly DailyForecast[]>>>
