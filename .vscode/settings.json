@@ -1,9 +1,9 @@
 {
   "editor.formatOnSave": false, // Turn off generic formatters
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": "explicit", // Let TAP fix everything (semi, quotes, etc.)
-    "source.organizeImports": "never", // Turn off the built-in one; TAP's 'import/order' handles it
-    "source.sortMembers": "never" // Optional: TAP handles member ordering when configured
+    "source.fixAll.eslint": "explicit", // Let ESLint fix what it can on save (semi, quotes, etc.)
+    "source.organizeImports": "never", // Turn off the built-in import sorting; ESLint checks imports
+    "source.sortMembers": "never" // Turn off the built-in member sorting
   },
   "eslint.validate": [
     "typescript",
