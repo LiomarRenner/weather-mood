@@ -63,6 +63,8 @@ async function fetchForecast(url: string, request: FetchLike, timeoutMs: number)
     if (!response.ok) {
       throw new WeatherRequestError(`Open-Meteo responded ${response.status}`, isRetryableStatus(response.status))
     }
+    // A body that is not JSON (a cut-off transfer, a captive portal page) throws a
+    // SyntaxError and is retried; JSON of the wrong shape will not change, so it is not
     const result = openMeteoForecastSchema.safeParse(await response.json())
     if (!result.success) {
       throw new WeatherRequestError('Open-Meteo response failed validation', false, { cause: result.error })
