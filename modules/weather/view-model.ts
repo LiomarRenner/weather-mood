@@ -1,7 +1,7 @@
-// view-model.ts: the screen's view-model. Reads the store slices, calls the actions and
-// commands, and hands weather.tsx and its components ready-to-render data and callbacks,
-// so they stay free of logic. Beyond classic MVVM, it also drives the pager's scroll-linked
-// animations on the UI thread.
+// view-model.ts: the weather module's view-models (screen and pager). They read the store
+// slices, call the actions and commands, and hand weather.tsx and its components
+// ready-to-render data and callbacks, so those stay free of logic.
+// Beyond classic MVVM, the pager view-model also drives scroll-linked animations on the UI thread.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   useWindowDimensions,
