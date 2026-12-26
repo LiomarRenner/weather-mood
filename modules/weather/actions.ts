@@ -50,7 +50,8 @@ let pendingLoad: Promise<void> | null = null
 // Loads every city at once: the pager needs each condition to animate between palettes,
 // and one request per city brings both the current reading and the 7-day forecast.
 // Both tabs can ask for a load; while one is running, callers share it, so an older,
-// slower load can never overwrite a newer result.
+// slower load can never overwrite a newer result. A caller that joins a running load
+// gets that load's result, even if it passed a different service.
 export function loadWeather(service: WeatherService = weatherService): Promise<void> {
   if (!pendingLoad) {
     pendingLoad = loadAllCities(service).finally(function () {
