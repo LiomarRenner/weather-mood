@@ -28,20 +28,36 @@ function indexForecastByCity(readings: readonly CityReading[]): ForecastByCity {
   }))
 }
 
-// Loads every city at once: the pager needs each condition to animate between palettes,
-// and one request per city brings both the current reading and the 7-day forecast
-export async function loadWeather(service: WeatherService = weatherService): Promise<void> {
+async function loadAllCities(service: WeatherService): Promise<void> {
   useWeatherStore.getState().setLoading()
 
-  try {
-    const readings = await Promise.all(CITIES.map(async function (city): Promise<CityReading> {
-      const response = await service.getForecast(city.id)
-      return { current: toCurrentWeather(city.id, response), daily: toDailyForecast(response) }
-    }))
-    useWeatherStore.getState().setWeather(indexByCity(readings), indexForecastByCity(readings))
-  } catch {
+  const results = await Promise.allSettled(CITIES.map(async function (city): Promise<CityReading> {
+    const response = await service.getForecast(city.id)
+    return { current: toCurrentWeather(city.id, response), daily: toDailyForecast(response) }
+  }))
+  const readings = results.flatMap(result => (result.status === 'fulfilled' ? [result.value] : []))
+
+  // One city failing hides only that city; the error state is for when nothing loaded
+  if (readings.length === 0) {
     useWeatherStore.getState().setFailed()
+    return
   }
+  useWeatherStore.getState().setWeather(indexByCity(readings), indexForecastByCity(readings))
+}
+
+let pendingLoad: Promise<void> | null = null
+
+// Loads every city at once: the pager needs each condition to animate between palettes,
+// and one request per city brings both the current reading and the 7-day forecast.
+// Both tabs can ask for a load; while one is running, callers share it, so an older,
+// slower load can never overwrite a newer result.
+export function loadWeather(service: WeatherService = weatherService): Promise<void> {
+  if (!pendingLoad) {
+    pendingLoad = loadAllCities(service).finally(function () {
+      pendingLoad = null
+    })
+  }
+  return pendingLoad
 }
 
 // Called when the pager settles on a page; also switches the app theme (see theme-sync.ts)
