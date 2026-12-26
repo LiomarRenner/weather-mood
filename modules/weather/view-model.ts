@@ -66,13 +66,18 @@ export type ForecastViewModel = {
   readonly retry: () => void
 }
 
-// The home tab loads every city on mount; this tab reads the same store and only
-// starts a new load when the user asks to try again.
+// Reads the same store as the home tab. Also loads on mount, for when this tab opens
+// first (deep link); loadWeather shares the request if the home tab already started one.
 export function useForecastViewModel(): ForecastViewModel {
   const status = useWeatherStatus()
   const forecastByCity = useForecastByCity()
   const selectedCityId = useSelectedCityId()
   const unit = useUnitSystem()
+  const hasForecast = Object.keys(forecastByCity).length > 0
+
+  useEffect(function () {
+    if (!hasForecast) void loadWeather()
+  }, [hasForecast])
 
   const cityName = CITIES.find(city => city.id === selectedCityId)?.name ?? ''
   const days = forecastByCity[selectedCityId] ?? NO_DAYS
