@@ -6,8 +6,12 @@ import { describe, expect, it } from 'vitest'
 // Lives outside app/ because Expo Router turns every file in app/ into a route
 const APP_DIR = fileURLToPath(new URL('./app', import.meta.url).href)
 
-function rootStackScreens(): readonly string[] {
-  const layout = readFileSync(join(APP_DIR, '_layout.tsx'), 'utf8')
+function rootLayout(): string {
+  // Comments are stripped so a commented-out screen is not read as a real one
+  return readFileSync(join(APP_DIR, '_layout.tsx'), 'utf8').replaceAll(/\{?\/\*[\s\S]*?\*\/\}?|\/\/.*$/gm, '')
+}
+
+function rootStackScreens(layout: string): readonly string[] {
   return [...layout.matchAll(/<Stack\.Screen\b[^>]*?\bname=["']([^"']+)["']/g)].map(function (match) {
     return match[1] ?? ''
   })
@@ -28,10 +32,15 @@ function routeExists(name: string): boolean {
 }
 
 describe('root stack', () => {
-  const screens = rootStackScreens()
+  const layout = rootLayout()
+  const screens = rootStackScreens(layout)
 
   it('registers the tab group', () => {
     expect(screens).toContain('(tabs)')
+  })
+
+  it('reads the name of every screen in the layout', () => {
+    expect(screens).toHaveLength(layout.match(/<Stack\.Screen\b/g)?.length ?? 0)
   })
 
   it.each(screens)('has a route file for the screen %s', (name) => {
