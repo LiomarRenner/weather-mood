@@ -1,5 +1,7 @@
-// view-model.ts: the Conductor. Wires store slices, actions and commands to the screen,
-// keeping weather.tsx and its components free of logic.
+// view-model.ts: the screen's view-model. Reads the store slices, calls the actions and
+// commands, and hands weather.tsx and its components ready-to-render data and callbacks,
+// so they stay free of logic. Beyond classic MVVM, it also drives the pager's scroll-linked
+// animations on the UI thread.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   useWindowDimensions,
