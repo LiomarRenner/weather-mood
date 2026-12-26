@@ -26,13 +26,13 @@ export type WeatherPage = {
   readonly weather: CurrentWeather
 }
 
-export type WeatherConductor = {
+export type WeatherViewModel = {
   readonly status: RequestStatus
   readonly pages: readonly WeatherPage[]
   readonly retry: () => void
 }
 
-export function useWeatherConductor(): WeatherConductor {
+export function useWeatherViewModel(): WeatherViewModel {
   const status = useWeatherStatus()
   const weatherByCity = useWeatherByCity()
 
@@ -54,7 +54,7 @@ export function useWeatherConductor(): WeatherConductor {
   return { status, pages, retry }
 }
 
-export type PagerConductor = {
+export type PagerViewModel = {
   readonly pageWidth: number
   // Horizontal FlashList sizes its height from the items, so pages need an explicit height
   readonly pageHeight: number
@@ -66,7 +66,7 @@ export type PagerConductor = {
   readonly onMomentumScrollEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
 }
 
-export function usePagerConductor(pages: readonly WeatherPage[]): PagerConductor {
+export function usePagerViewModel(pages: readonly WeatherPage[]): PagerViewModel {
   const { width: pageWidth } = useWindowDimensions()
   const selectedCityId = useSelectedCityId()
   const [pageHeight, setPageHeight] = useState(0)

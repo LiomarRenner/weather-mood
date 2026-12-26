@@ -4,11 +4,11 @@ import { UIView } from '@/core/ui/ui-view'
 import { WeatherPager } from './components/weather-pager'
 import { WeatherError, WeatherLoading } from './components/weather-status'
 import { createStyles } from './styles'
-import { useWeatherConductor } from './view-model'
+import { useWeatherViewModel } from './view-model'
 
 export function Weather(): ReactNode {
   const styles = useThemedStyles(createStyles)
-  const { status, pages, retry } = useWeatherConductor()
+  const { status, pages, retry } = useWeatherViewModel()
 
   return (
     <UIView style={styles.container}>
