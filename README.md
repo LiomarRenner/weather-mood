@@ -66,7 +66,7 @@ The first native build takes a while; later runs only need `npm start`. Rebuild 
 ## Quality checks
 
 ```sh
-npm run tap        # ESLint with the project's strict rule set
+npm run lint       # ESLint with the project's strict rule set
 npm run typecheck  # tsc --noEmit
 npm test           # Vitest, pure functions only
 ```

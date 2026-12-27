@@ -1,7 +1,7 @@
 {
   "recommendations": [
     "expo.vscode-expo-tools",
-    "dbaeumer.vscode-eslint", // Required for TAP to run in real time
+    "dbaeumer.vscode-eslint", // Shows ESLint errors in the editor as you type
     "arcanis.vscode-zipfs", // Sometimes helps with Berry/Yarn/Bun
     "yoavbls.vscode-test-explorer" // For Vitest
   ]
