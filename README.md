@@ -36,14 +36,14 @@ The Forecast tab lists the next 7 days of the city selected on the home tab: day
 - Phosphor icons via `react-native-svg`
 - zustand (atomic selectors) + `react-native-mmkv` for persisted state
 - FlashList v2 + Reanimated 4 for the paging and animations
-- Cabinet Grotesk typeface (8 weights)
+- Bricolage Grotesque typeface (4 static instances, SIL Open Font License 1.1)
 
 ## Design system
 
 - **Semantic tokens** for colors, spacing and typography, typed as `readonly` ([`core/theme/tokens.ts`](core/theme/tokens.ts))
 - **Light and dark themes** following the system color scheme, overridable app-wide (the weather palettes use this)
 - **No magic numbers:** every size, spacing and color comes from a token, enforced by ESLint
-- **Weight through font family**, never `fontWeight` — each Cabinet Grotesk weight is its own family token
+- **Weight through font family**, never `fontWeight` — each Bricolage Grotesque instance is its own family token
 - **`UIIcon`:** a single icon registry with token-based sizes and colors ([`core/ui/ui-icon`](core/ui/ui-icon))
 
 ## Project structure
@@ -81,3 +81,5 @@ All three run on every pull request via GitHub Actions.
 ## License
 
 Released under the MIT License. See [LICENSE](LICENSE).
+
+Typeface: Bricolage Grotesque, SIL Open Font License 1.1. See [assets/fonts/OFL.txt](assets/fonts/OFL.txt).
