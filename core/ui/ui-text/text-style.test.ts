@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DefaultLightTheme } from '@/core/theme/tokens'
-import { resolveTextStyle } from './text-style'
+import { resolveTextStyle, withTabularNums } from './text-style'
 
 const { typography } = DefaultLightTheme
 
@@ -24,5 +24,19 @@ describe('resolveTextStyle', () => {
     expect(resolveTextStyle(typography, 'body').letterSpacing).toBe(typography.kerning.open)
     expect(resolveTextStyle(typography, 'body', 'display').letterSpacing).toBe(typography.kerning.tight)
     expect(resolveTextStyle(typography, 'display', 'bold').letterSpacing).toBe(typography.kerning.standard)
+  })
+})
+
+describe('withTabularNums', () => {
+  it('turns on tabular figures when the style sets no font variant', () => {
+    expect(withTabularNums()).toEqual(['tabular-nums'])
+  })
+
+  it('keeps the font variants the caller already set', () => {
+    expect(withTabularNums(['small-caps'])).toEqual(['small-caps', 'tabular-nums'])
+  })
+
+  it('does not repeat tabular figures', () => {
+    expect(withTabularNums(['tabular-nums'])).toEqual(['tabular-nums'])
   })
 })

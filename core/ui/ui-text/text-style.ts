@@ -1,3 +1,4 @@
+import { type TextStyle } from 'react-native'
 import { type ThemeTokens } from '@/core/theme/tokens'
 
 type Typography = ThemeTokens['typography']
@@ -40,4 +41,12 @@ export function resolveTextStyle(
     fontFamily: typography.family[resolvedWeight],
     letterSpacing: typography.kerning[KERNING_BY_WEIGHT[resolvedWeight]],
   }
+}
+
+type FontVariant = NonNullable<TextStyle['fontVariant']>[number]
+
+// Tabular figures added to whatever font variants the caller already asked for
+export function withTabularNums(fontVariant?: readonly FontVariant[]): FontVariant[] {
+  const variants = fontVariant ?? []
+  return variants.includes('tabular-nums') ? [...variants] : [...variants, 'tabular-nums']
 }

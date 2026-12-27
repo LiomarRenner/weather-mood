@@ -1,10 +1,8 @@
 import { useMemo, type ReactNode } from 'react'
-import { Text, type TextStyle } from 'react-native'
+import { StyleSheet, Text } from 'react-native'
 import { useTheme } from '@/core/theme'
-import { resolveTextStyle } from './text-style'
+import { resolveTextStyle, withTabularNums } from './text-style'
 import { type UITextProps } from './types'
-
-const TABULAR_NUMS: TextStyle['fontVariant'] = ['tabular-nums']
 
 export function UIText({
   variant = 'body',
@@ -17,16 +15,20 @@ export function UIText({
   const { typography, colors } = useTheme()
 
   const textStyle = useMemo(function () {
-    const base = { ...resolveTextStyle(typography, variant, weight), color: colors[color] }
-    return numeric ? { ...base, fontVariant: TABULAR_NUMS } : base
-  }, [typography, colors, variant, weight, color, numeric])
+    return { ...resolveTextStyle(typography, variant, weight), color: colors[color] }
+  }, [typography, colors, variant, weight, color])
+
+  // A fontVariant in the caller's style would replace the whole array, so merge them
+  const numericStyle = useMemo(function () {
+    return numeric ? { fontVariant: withTabularNums(StyleSheet.flatten(style)?.fontVariant) } : undefined
+  }, [numeric, style])
 
   return (
     <Text
       accessibilityRole="text"
       maxFontSizeMultiplier={typography.maxFontScale}
       {...props}
-      style={[textStyle, style]}
+      style={[textStyle, style, numericStyle]}
     />
   )
 }
