@@ -2,7 +2,8 @@
 // slices, call the actions and commands, and hand weather.tsx and its components
 // ready-to-render data and callbacks, so those stay free of logic.
 // Beyond classic MVVM, the pager view-model also drives scroll-linked animations on the UI thread.
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { type FlashListRef } from '@shopify/flash-list'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import {
   useWindowDimensions,
   type LayoutChangeEvent,
@@ -19,7 +20,7 @@ import {
 import { type RequestStatus } from '@/core/types/request-status'
 import { loadWeather, settleOnCity, toggleUnit } from './actions'
 import { CITIES } from './cities'
-import { pageIndexForOffset, resolveConditionTheme } from './commands'
+import { pageIndexForOffset, pagerAlignmentOffset, resolveConditionTheme } from './commands'
 import { useForecastByCity, useSelectedCityId, useUnitSystem, useWeatherByCity, useWeatherStatus } from './state'
 import { type City, type CurrentWeather, type DailyForecast, type UnitSystem } from './types'
 
@@ -94,10 +95,12 @@ export type PagerViewModel = {
   // Horizontal FlashList sizes its height from the items, so pages need an explicit height
   readonly pageHeight: number
   readonly onListLayout: (event: LayoutChangeEvent) => void
+  readonly listRef: RefObject<FlashListRef<WeatherPage> | null>
   readonly initialIndex: number
   readonly scrollX: SharedValue<number>
   readonly scrollHandler: ReturnType<typeof useAnimatedScrollHandler>
   readonly backgroundStyle: { readonly backgroundColor: string | undefined }
+  readonly onScrollBeginDrag: () => void
   readonly onMomentumScrollEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
 }
 
@@ -110,7 +113,11 @@ export function usePagerViewModel(pages: readonly WeatherPage[]): PagerViewModel
     setPageHeight(event.nativeEvent.layout.height)
   }, [])
 
-  // Read once: afterwards the list owns the position and reports it back on settle
+  const listRef = useRef<FlashListRef<WeatherPage>>(null)
+  // A drag in progress owns the position; alignment waits until it settles
+  const isDraggingRef = useRef(false)
+
+  // First position of the list; later changes go through the alignment effect below
   const [initialIndex] = useState(function () {
     return Math.max(pages.findIndex(page => page.city.id === selectedCityId), 0)
   })
@@ -140,14 +147,47 @@ export function usePagerViewModel(pages: readonly WeatherPage[]): PagerViewModel
     return { backgroundColor }
   })
 
+  // Keeps the selected city on screen when the page width changes (rotation) or its page
+  // loads late or moves because an earlier city loaded. scrollX follows, so the
+  // background and the page dots match the page on screen.
+  useEffect(function () {
+    const list = listRef.current
+    if (!list || isDraggingRef.current) return
+    const offset = pagerAlignmentOffset({
+      pageCityIds: pages.map(page => page.city.id),
+      selectedCityId,
+      pageWidth,
+      currentOffset: scrollX.value,
+    })
+    if (offset === null) return
+    list.scrollToOffset({ offset, animated: false })
+    scrollX.value = offset
+  }, [pages, pageWidth, pageHeight, selectedCityId, scrollX])
+
+  const onScrollBeginDrag = useCallback(function () {
+    isDraggingRef.current = true
+  }, [])
+
   // The global theme only switches once the page has settled
   const onMomentumScrollEnd = useCallback(function (event: NativeSyntheticEvent<NativeScrollEvent>) {
+    isDraggingRef.current = false
     const index = pageIndexForOffset(event.nativeEvent.contentOffset.x, pageWidth, pages.length)
     const page = pages[index]
     if (page) settleOnCity(page.city.id)
   }, [pages, pageWidth])
 
-  return { pageWidth, pageHeight, onListLayout, initialIndex, scrollX, scrollHandler, backgroundStyle, onMomentumScrollEnd }
+  return {
+    pageWidth,
+    pageHeight,
+    onListLayout,
+    listRef,
+    initialIndex,
+    scrollX,
+    scrollHandler,
+    backgroundStyle,
+    onScrollBeginDrag,
+    onMomentumScrollEnd,
+  }
 }
 
 export function useUnitToggle(): () => void {
