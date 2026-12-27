@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ZodError } from 'zod'
 import { createMockWeatherService } from './mock-weather-service'
-import { parseForecastResponse } from './open-meteo-schema'
+import { openMeteoForecastSchema, parseForecastResponse } from './open-meteo-schema'
 
 async function validPayload(): Promise<Record<string, unknown>> {
   const response = await createMockWeatherService({ latencyMs: 0 }).getForecast('tokyo')
@@ -30,10 +30,18 @@ describe('parseForecastResponse', () => {
     expect(() => parseForecastResponse({ ...payload, current })).toThrow(ZodError)
   })
 
-  it('rejects daily arrays of different lengths', async () => {
+  it.each([
+    'time',
+    'weather_code',
+    'temperature_2m_max',
+    'temperature_2m_min',
+    'precipitation_probability_max',
+  ])('rejects daily arrays of different lengths (short %s)', async field => {
     const payload = await validPayload()
-    const daily = { ...(payload['daily'] as object), temperature_2m_max: [] }
-    expect(() => parseForecastResponse({ ...payload, daily })).toThrow(/index-aligned/)
+    const daily = { ...(payload['daily'] as object), [field]: [] }
+    const result = openMeteoForecastSchema.safeParse({ ...payload, daily })
+    expect(result.success).toBe(false)
+    expect(result.error?.issues.map(issue => issue.path)).toEqual([['daily']])
   })
 
   it('rejects something that is not an object', () => {
