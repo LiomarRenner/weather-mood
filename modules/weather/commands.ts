@@ -2,7 +2,13 @@
 import { type ThemeOverride } from '@/core/theme/tokens'
 import { CONDITION_PALETTES } from './palettes'
 import { type OpenMeteoForecastResponse } from './service/open-meteo'
-import { type CityId, type CurrentWeather, type UnitSystem, type WeatherCondition } from './types'
+import {
+  type CityId,
+  type CurrentWeather,
+  type DailyForecast,
+  type UnitSystem,
+  type WeatherCondition,
+} from './types'
 
 // --- Open-Meteo -> domain ---
 
@@ -32,6 +38,28 @@ export function toCurrentWeather(cityId: CityId, response: OpenMeteoForecastResp
     humidityPercent: current.relative_humidity_2m,
     windSpeedKmh: current.wind_speed_10m,
   }
+}
+
+// Zips the API's index-aligned daily arrays into one object per day. Days without a
+// weather code or temperatures are dropped; a missing rain chance stays null.
+export function toDailyForecast(response: OpenMeteoForecastResponse): readonly DailyForecast[] {
+  const { daily } = response
+
+  return daily.time.flatMap(function (date, index) {
+    const code = daily.weather_code[index]
+    const maxCelsius = daily.temperature_2m_max[index]
+    const minCelsius = daily.temperature_2m_min[index]
+    if (code == null || maxCelsius == null || minCelsius == null) return []
+
+    return [{
+      date,
+      isToday: index === 0,
+      condition: mapWeatherCode(code),
+      maxCelsius,
+      minCelsius,
+      precipitationChancePercent: daily.precipitation_probability_max[index] ?? null,
+    }]
+  })
 }
 
 // --- Units ---
@@ -70,6 +98,10 @@ export function formatWindSpeed(kmh: number, unit: UnitSystem): string {
 
 export function formatHumidity(percent: number): string {
   return `${roundForDisplay(percent)}%`
+}
+
+export function formatPrecipitationChance(percent: number | null): string {
+  return percent === null ? '–' : `${roundForDisplay(percent)}%`
 }
 
 // --- Mood ---
@@ -116,6 +148,36 @@ export function conditionLabel(condition: WeatherCondition): string {
 
 export function resolveConditionTheme(condition: WeatherCondition): ThemeOverride {
   return CONDITION_PALETTES[condition]
+}
+
+// Sunday first, matching Date.prototype.getUTCDay
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+
+// "Today" comes from the API's first day (see DailyForecast.isToday), never from the
+// device clock or timezone; the weekday is read from the date itself.
+export function dayLabel(day: Pick<DailyForecast, 'date' | 'isToday'>): string {
+  if (day.isToday) return 'Today'
+  const weekday = WEEKDAYS[new Date(`${day.date}T00:00:00Z`).getUTCDay()]
+  return weekday ?? day.date
+}
+
+// Counts today, so a full response reads "7-day forecast"
+export function forecastTitle(dayCount: number): string {
+  return `${dayCount}-day forecast`
+}
+
+// One sentence per row for screen readers: "Today, Rain, high 12°C, low 6°C, 90% chance of rain"
+export function forecastDayAccessibilityLabel(day: DailyForecast, unit: UnitSystem): string {
+  const rain = day.precipitationChancePercent === null
+    ? 'chance of rain unknown'
+    : `${formatPrecipitationChance(day.precipitationChancePercent)} chance of rain`
+  return [
+    dayLabel(day),
+    conditionLabel(day.condition),
+    `low ${formatTemperature(day.minCelsius, unit)}`,
+    `high ${formatTemperature(day.maxCelsius, unit)}`,
+    rain,
+  ].join(', ')
 }
 
 // Index of the page that is (mostly) visible for a horizontal offset

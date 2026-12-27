@@ -6,7 +6,13 @@ import { mmkvStateStorage } from '@/core/storage/mmkv-state-storage'
 import { type RequestStatus } from '@/core/types/request-status'
 import { DEFAULT_CITY_ID } from './cities'
 import { toggleUnitSystem } from './commands'
-import { type CityId, type UnitSystem, type WeatherByCity, type WeatherCondition } from './types'
+import {
+  type CityId,
+  type ForecastByCity,
+  type UnitSystem,
+  type WeatherByCity,
+  type WeatherCondition,
+} from './types'
 
 const STORE_NAME = 'weather'
 const STORE_VERSION = 1
@@ -21,9 +27,10 @@ type PersistedWeatherState = {
 type WeatherState = PersistedWeatherState & {
   readonly status: RequestStatus
   readonly weatherByCity: WeatherByCity
+  readonly forecastByCity: ForecastByCity
   readonly setLoading: () => void
   readonly setFailed: () => void
-  readonly setWeather: (weatherByCity: WeatherByCity) => void
+  readonly setWeather: (weatherByCity: WeatherByCity, forecastByCity: ForecastByCity) => void
   readonly selectCity: (cityId: CityId) => void
   readonly toggleUnit: () => void
 }
@@ -37,16 +44,17 @@ export const useWeatherStore = create<WeatherState>()(
         lastCondition: 'clear',
         status: 'loading',
         weatherByCity: {},
+        forecastByCity: {},
         setLoading() {
           set({ status: 'loading' })
         },
         setFailed() {
           set({ status: 'error' })
         },
-        setWeather(weatherByCity) {
+        setWeather(weatherByCity, forecastByCity) {
           set(function (state) {
             const condition = weatherByCity[state.selectedCityId]?.condition ?? state.lastCondition
-            return { status: 'success', weatherByCity, lastCondition: condition }
+            return { status: 'success', weatherByCity, forecastByCity, lastCondition: condition }
           })
         },
         selectCity(cityId) {
@@ -89,6 +97,10 @@ function selectWeatherByCity(state: WeatherState): WeatherByCity {
   return state.weatherByCity
 }
 
+function selectForecastByCity(state: WeatherState): ForecastByCity {
+  return state.forecastByCity
+}
+
 function selectSelectedCityId(state: WeatherState): CityId {
   return state.selectedCityId
 }
@@ -103,6 +115,10 @@ export function useWeatherStatus(): RequestStatus {
 
 export function useWeatherByCity(): WeatherByCity {
   return useWeatherStore(selectWeatherByCity)
+}
+
+export function useForecastByCity(): ForecastByCity {
+  return useWeatherStore(selectForecastByCity)
 }
 
 export function useSelectedCityId(): CityId {
