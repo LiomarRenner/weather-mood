@@ -1,6 +1,7 @@
 /**
  * Theme tokens: the color, spacing and typography values every screen reads.
- * Palette: Lost Time (Deep Space & Slate)
+ * Palette: light theme from Material Design Blue Grey; dark theme from the
+ * GitHub Primer dark color scales.
  * Typography: Cabinet Grotesk (Full Family)
  */
 
@@ -108,7 +109,7 @@ const sharedTokens = {
 export const DefaultLightTheme: ThemeTokens = {
   ...sharedTokens,
   colors: {
-    background: '#ECEFF1',    // Mist gray (Lost Time Light)
+    background: '#ECEFF1',    // Material Blue Grey 50
     surface: '#FFFFFF',
     text: '#10141D',          // Deep near-black blue
     textMuted: '#546E7A',
