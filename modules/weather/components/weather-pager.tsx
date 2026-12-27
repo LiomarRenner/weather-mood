@@ -38,7 +38,10 @@ function WeatherPagerComponent({ pages }: WeatherPagerProps): ReactNode {
     scrollHandler,
     backgroundStyle,
     onScrollBeginDrag,
+    onScrollEndDrag,
+    onMomentumScrollBegin,
     onMomentumScrollEnd,
+    onContentSizeChange,
   } = usePagerViewModel(pages)
 
   const renderItem = useCallback(function ({ item }: ListRenderItemInfo<WeatherPageData>) {
@@ -64,7 +67,10 @@ function WeatherPagerComponent({ pages }: WeatherPagerProps): ReactNode {
             onScroll={scrollHandler}
             scrollEventThrottle={SCROLL_EVENT_THROTTLE_MS}
             onScrollBeginDrag={onScrollBeginDrag}
+            onScrollEndDrag={onScrollEndDrag}
+            onMomentumScrollBegin={onMomentumScrollBegin}
             onMomentumScrollEnd={onMomentumScrollEnd}
+            onContentSizeChange={onContentSizeChange}
           />
         )}
       </UIView>

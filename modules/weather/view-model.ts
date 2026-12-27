@@ -22,7 +22,7 @@ import { loadWeather, settleOnCity, toggleUnit } from './actions'
 import { CITIES } from './cities'
 import { pageIndexForOffset, pagerAlignmentOffset, resolveConditionTheme } from './commands'
 import { useForecastByCity, useSelectedCityId, useUnitSystem, useWeatherByCity, useWeatherStatus } from './state'
-import { type City, type CurrentWeather, type DailyForecast, type UnitSystem } from './types'
+import { type City, type CityId, type CurrentWeather, type DailyForecast, type UnitSystem } from './types'
 
 export type WeatherPage = {
   readonly city: City
@@ -101,21 +101,31 @@ export type PagerViewModel = {
   readonly scrollHandler: ReturnType<typeof useAnimatedScrollHandler>
   readonly backgroundStyle: { readonly backgroundColor: string | undefined }
   readonly onScrollBeginDrag: () => void
+  readonly onScrollEndDrag: () => void
+  readonly onMomentumScrollBegin: () => void
   readonly onMomentumScrollEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
+  readonly onContentSizeChange: () => void
 }
 
 export function usePagerViewModel(pages: readonly WeatherPage[]): PagerViewModel {
-  const { width: pageWidth } = useWindowDimensions()
+  const { width: windowWidth } = useWindowDimensions()
   const selectedCityId = useSelectedCityId()
-  const [pageHeight, setPageHeight] = useState(0)
+  const [listSize, setListSize] = useState({ width: 0, height: 0 })
+  // Paging snaps to the list's own width, which can be narrower than the window
+  // (split screen, insets); the window width only stands in until the list is measured
+  const pageWidth = listSize.width > 0 ? listSize.width : windowWidth
+  const pageHeight = listSize.height
 
   const onListLayout = useCallback(function (event: LayoutChangeEvent) {
-    setPageHeight(event.nativeEvent.layout.height)
+    const { width, height } = event.nativeEvent.layout
+    setListSize({ width, height })
   }, [])
 
   const listRef = useRef<FlashListRef<WeatherPage>>(null)
-  // A drag in progress owns the position; alignment waits until it settles
-  const isDraggingRef = useRef(false)
+  // The user's finger and the deceleration after it own the position; alignment waits.
+  // Kept apart so a release without momentum still clears the touch.
+  const isTouchingRef = useRef(false)
+  const isDeceleratingRef = useRef(false)
 
   // First position of the list; later changes go through the alignment effect below
   const [initialIndex] = useState(function () {
@@ -147,34 +157,53 @@ export function usePagerViewModel(pages: readonly WeatherPage[]): PagerViewModel
     return { backgroundColor }
   })
 
-  // Keeps the selected city on screen when the page width changes (rotation) or its page
-  // loads late or moves because an earlier city loaded. scrollX follows, so the
-  // background and the page dots match the page on screen.
-  useEffect(function () {
+  // Keeps the selected city on screen when the page width changes (rotation, split screen)
+  // or its page loads late or moves because an earlier city loaded. The scroll handler
+  // updates scrollX from the real offset, so a scroll the native list clamps is retried
+  // on the next content size change instead of being taken as done.
+  const align = useCallback(function (cityId: CityId) {
     const list = listRef.current
-    if (!list || isDraggingRef.current) return
+    if (!list || isTouchingRef.current || isDeceleratingRef.current) return
     const offset = pagerAlignmentOffset({
       pageCityIds: pages.map(page => page.city.id),
-      selectedCityId,
+      selectedCityId: cityId,
       pageWidth,
       currentOffset: scrollX.value,
     })
-    if (offset === null) return
-    list.scrollToOffset({ offset, animated: false })
-    scrollX.value = offset
-  }, [pages, pageWidth, pageHeight, selectedCityId, scrollX])
+    if (offset !== null) list.scrollToOffset({ offset, animated: false })
+  }, [pages, pageWidth, scrollX])
+
+  useEffect(function () {
+    align(selectedCityId)
+  }, [align, selectedCityId, pageHeight])
+
+  // Runs once the list has laid out new pages or a new width
+  const onContentSizeChange = useCallback(function () {
+    align(selectedCityId)
+  }, [align, selectedCityId])
 
   const onScrollBeginDrag = useCallback(function () {
-    isDraggingRef.current = true
+    isTouchingRef.current = true
   }, [])
 
-  // The global theme only switches once the page has settled
+  const onScrollEndDrag = useCallback(function () {
+    isTouchingRef.current = false
+  }, [])
+
+  const onMomentumScrollBegin = useCallback(function () {
+    isDeceleratingRef.current = true
+  }, [])
+
+  // The global theme only switches once the page has settled. Alignment runs again here,
+  // because a change skipped during the swipe would otherwise wait for the next one.
   const onMomentumScrollEnd = useCallback(function (event: NativeSyntheticEvent<NativeScrollEvent>) {
-    isDraggingRef.current = false
+    isDeceleratingRef.current = false
     const index = pageIndexForOffset(event.nativeEvent.contentOffset.x, pageWidth, pages.length)
     const page = pages[index]
-    if (page) settleOnCity(page.city.id)
-  }, [pages, pageWidth])
+    if (!page) return
+    settleOnCity(page.city.id)
+    align(page.city.id)
+  }, [pages, pageWidth, align])
 
   return {
     pageWidth,
@@ -186,7 +215,10 @@ export function usePagerViewModel(pages: readonly WeatherPage[]): PagerViewModel
     scrollHandler,
     backgroundStyle,
     onScrollBeginDrag,
+    onScrollEndDrag,
+    onMomentumScrollBegin,
     onMomentumScrollEnd,
+    onContentSizeChange,
   }
 }
 
