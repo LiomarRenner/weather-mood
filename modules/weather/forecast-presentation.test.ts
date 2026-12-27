@@ -46,11 +46,11 @@ describe('formatPrecipitationChance', () => {
 
 describe('forecastDayAccessibilityLabel', () => {
   it('reads the whole row as one sentence', () => {
-    expect(forecastDayAccessibilityLabel(DAY, 'metric')).toBe('Today, Rain, high 12°C, low 6°C, 90% chance of rain')
+    expect(forecastDayAccessibilityLabel(DAY, 'metric')).toBe('Today, Rain, low 6°C, high 12°C, 90% chance of rain')
   })
 
   it('follows the unit system', () => {
-    expect(forecastDayAccessibilityLabel({ ...DAY, isToday: false }, 'imperial')).toBe('Saturday, Rain, high 54°F, low 43°F, 90% chance of rain')
+    expect(forecastDayAccessibilityLabel({ ...DAY, isToday: false }, 'imperial')).toBe('Saturday, Rain, low 43°F, high 54°F, 90% chance of rain')
   })
 
   it('says when the chance of rain is unknown', () => {

@@ -174,8 +174,8 @@ export function forecastDayAccessibilityLabel(day: DailyForecast, unit: UnitSyst
   return [
     dayLabel(day),
     conditionLabel(day.condition),
-    `high ${formatTemperature(day.maxCelsius, unit)}`,
     `low ${formatTemperature(day.minCelsius, unit)}`,
+    `high ${formatTemperature(day.maxCelsius, unit)}`,
     rain,
   ].join(', ')
 }
