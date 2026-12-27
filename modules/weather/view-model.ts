@@ -101,7 +101,7 @@ export type PagerViewModel = {
   readonly scrollHandler: ReturnType<typeof useAnimatedScrollHandler>
   readonly backgroundStyle: { readonly backgroundColor: string | undefined }
   readonly onScrollBeginDrag: () => void
-  readonly onScrollEndDrag: () => void
+  readonly onScrollEndDrag: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
   readonly onMomentumScrollBegin: () => void
   readonly onMomentumScrollEnd: (event: NativeSyntheticEvent<NativeScrollEvent>) => void
   readonly onContentSizeChange: () => void
@@ -157,6 +157,20 @@ export function usePagerViewModel(pages: readonly WeatherPage[]): PagerViewModel
     return { backgroundColor }
   })
 
+  // The first measurement replaces the window width that scrollX started from; an unmounted
+  // list (height back to 0) ends any gesture it was tracking
+  const hasMeasuredRef = useRef(false)
+  useEffect(function () {
+    if (listSize.height === 0) {
+      isTouchingRef.current = false
+      isDeceleratingRef.current = false
+    }
+    if (listSize.width > 0 && !hasMeasuredRef.current) {
+      hasMeasuredRef.current = true
+      scrollX.value = initialIndex * listSize.width
+    }
+  }, [listSize, initialIndex, scrollX])
+
   // Keeps the selected city on screen when the page width changes (rotation, split screen)
   // or its page loads late or moves because an earlier city loaded. The scroll handler
   // updates scrollX from the real offset, so a scroll the native list clamps is retried
@@ -186,24 +200,33 @@ export function usePagerViewModel(pages: readonly WeatherPage[]): PagerViewModel
     isTouchingRef.current = true
   }, [])
 
-  const onScrollEndDrag = useCallback(function () {
-    isTouchingRef.current = false
-  }, [])
-
-  const onMomentumScrollBegin = useCallback(function () {
-    isDeceleratingRef.current = true
-  }, [])
-
   // The global theme only switches once the page has settled. Alignment runs again here,
   // because a change skipped during the swipe would otherwise wait for the next one.
-  const onMomentumScrollEnd = useCallback(function (event: NativeSyntheticEvent<NativeScrollEvent>) {
-    isDeceleratingRef.current = false
-    const index = pageIndexForOffset(event.nativeEvent.contentOffset.x, pageWidth, pages.length)
-    const page = pages[index]
+  const settleAt = useCallback(function (offset: number) {
+    const page = pages[pageIndexForOffset(offset, pageWidth, pages.length)]
     if (!page) return
     settleOnCity(page.city.id)
     align(page.city.id)
   }, [pages, pageWidth, align])
+
+  // A release with velocity hands over to the deceleration, which clears the touch when it
+  // starts; a release at rest gets no momentum events, so it settles here
+  const onScrollEndDrag = useCallback(function (event: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (event.nativeEvent.velocity?.x) return
+    isTouchingRef.current = false
+    settleAt(event.nativeEvent.contentOffset.x)
+  }, [settleAt])
+
+  const onMomentumScrollBegin = useCallback(function () {
+    isTouchingRef.current = false
+    isDeceleratingRef.current = true
+  }, [])
+
+  const onMomentumScrollEnd = useCallback(function (event: NativeSyntheticEvent<NativeScrollEvent>) {
+    isTouchingRef.current = false
+    isDeceleratingRef.current = false
+    settleAt(event.nativeEvent.contentOffset.x)
+  }, [settleAt])
 
   return {
     pageWidth,
