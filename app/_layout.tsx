@@ -16,7 +16,7 @@ export {
 } from 'expo-router'
 
 export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
+  // Deep links and reloads on a nested route keep the tabs at the root of the stack
   initialRouteName: '(tabs)',
 }
 
@@ -69,7 +69,7 @@ export default function RootLayout() {
 function RootLayoutNav() {
   const { isDark, colors } = useTheme()
 
-  // Navigation chrome (headers, modal backgrounds) follows the active palette too
+  // Navigation chrome (headers, screen backgrounds) follows the active palette too
   const navigationTheme = useMemo(function (): Theme {
     const base = isDark ? DarkTheme : DefaultTheme
     return {
@@ -91,7 +91,6 @@ function RootLayoutNav() {
         <StatusBar style={colors.statusBar} />
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
         </Stack>
       </ThemeProvider>
     </SafeAreaProvider>

@@ -1,20 +1,33 @@
 import { Link, Stack } from 'expo-router'
-import { StyleSheet, Text, View } from 'react-native'
+import type { ReactNode } from 'react'
+import { StyleSheet } from 'react-native'
 import { useThemedStyles, type ThemeTokens } from '@/core/theme'
+import { UIPressable } from '@/core/ui/ui-pressable'
+import { UIText } from '@/core/ui/ui-text'
+import { UIView } from '@/core/ui/ui-view'
 
-export default function NotFoundScreen() {
+export default function NotFoundScreen(): ReactNode {
   const styles = useThemedStyles(createStyles)
 
   return (
     <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn't exist.</Text>
-
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
+      <Stack.Screen options={{ title: 'Not found' }} />
+      <UIView style={styles.container} paddingX="lg" gap="md">
+        <UIText variant="title" style={styles.centeredText} accessibilityRole="header">
+          This screen doesn’t exist
+        </UIText>
+        <UIText color="textMuted" style={styles.centeredText}>
+          The link may be broken or the page may have moved.
+        </UIText>
+        {/* asChild hands the press and the link role to UIPressable; replace keeps the 404 off the back stack */}
+        <Link href="/" replace asChild>
+          <UIPressable style={styles.homeButton} accessibilityLabel="Go to the home screen">
+            <UIView paddingX="lg" paddingY="sm">
+              <UIText variant="label" color="tint">Go to the home screen</UIText>
+            </UIView>
+          </UIPressable>
         </Link>
-      </View>
+      </UIView>
     </>
   )
 }
@@ -25,23 +38,15 @@ function createStyles(theme: ThemeTokens) {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
-      padding: theme.spacing.md,
       backgroundColor: theme.colors.background,
     },
-    title: {
-      fontSize: theme.typography.size.title,
-      fontFamily: theme.typography.family.bold,
-      letterSpacing: theme.typography.kerning.standard,
-      color: theme.colors.text,
+    centeredText: {
+      textAlign: 'center',
     },
-    link: {
-      marginTop: theme.spacing.md,
-      paddingVertical: theme.spacing.md,
-    },
-    linkText: {
-      fontSize: theme.typography.size.body,
-      fontFamily: theme.typography.family.medium,
-      color: theme.colors.tint,
+    homeButton: {
+      borderColor: theme.colors.tint,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: theme.spacing.lg,
     },
   })
 }
