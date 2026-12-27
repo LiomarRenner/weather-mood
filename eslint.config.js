@@ -63,11 +63,19 @@ export default [
       // --- 3. FUNCTION STRUCTURE ---
       'func-style': ['error', 'declaration', { allowArrowFunctions: false }], // Enforce 'function Name() {}' over arrow functions for named stack traces      
       'import/no-default-export': 'error', // No default exports, to keep import names consistent     
-      'no-restricted-syntax': [ // No "import * as S". Every import must be explicit.
+      'no-restricted-syntax': [ // No "import * as S", and classes only to extend Error
         'error',
         {
           selector: 'ImportNamespaceSpecifier',
           message: 'Namespace imports (import * as) are not allowed. Use explicit named imports.',
+        },
+        {
+          selector: 'ClassDeclaration:not([superClass.name=/Error$/])',
+          message: 'Use functions and plain objects. Classes are only allowed to extend Error.',
+        },
+        {
+          selector: 'ClassExpression',
+          message: 'Use functions and plain objects. Classes are only allowed to extend Error.',
         },
       ],
 
@@ -96,6 +104,7 @@ export default [
         }
       }],
       'unicorn/no-thenable': 'error', // No "thenable" objects that are not real Promises, keeping async code predictable.
+      'unicorn/custom-error-definition': 'error', // Error subclasses end in "Error" and set this.name to the class name
 
       // --- 7. REACT HOOKS ---
       'react-hooks/exhaustive-deps': 'error', // Hooks must list every value they depend on, so effects and memos see changes.
