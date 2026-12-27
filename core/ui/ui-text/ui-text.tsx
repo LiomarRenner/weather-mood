@@ -1,21 +1,25 @@
 import { useMemo, type ReactNode } from 'react'
-import { Text } from 'react-native'
+import { Text, type TextStyle } from 'react-native'
 import { useTheme } from '@/core/theme'
 import { resolveTextStyle } from './text-style'
 import { type UITextProps } from './types'
+
+const TABULAR_NUMS: TextStyle['fontVariant'] = ['tabular-nums']
 
 export function UIText({
   variant = 'body',
   weight,
   color = 'text',
+  numeric = false,
   style,
   ...props
 }: UITextProps): ReactNode {
   const { typography, colors } = useTheme()
 
   const textStyle = useMemo(function () {
-    return { ...resolveTextStyle(typography, variant, weight), color: colors[color] }
-  }, [typography, colors, variant, weight, color])
+    const base = { ...resolveTextStyle(typography, variant, weight), color: colors[color] }
+    return numeric ? { ...base, fontVariant: TABULAR_NUMS } : base
+  }, [typography, colors, variant, weight, color, numeric])
 
   return (
     <Text
