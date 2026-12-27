@@ -20,8 +20,8 @@ import { type RequestStatus } from '@/core/types/request-status'
 import { loadWeather, settleOnCity, toggleUnit } from './actions'
 import { CITIES } from './cities'
 import { pageIndexForOffset, resolveConditionTheme } from './commands'
-import { useSelectedCityId, useWeatherByCity, useWeatherStatus } from './state'
-import { type City, type CurrentWeather } from './types'
+import { useForecastByCity, useSelectedCityId, useUnitSystem, useWeatherByCity, useWeatherStatus } from './state'
+import { type City, type CurrentWeather, type DailyForecast, type UnitSystem } from './types'
 
 export type WeatherPage = {
   readonly city: City
@@ -54,6 +54,39 @@ export function useWeatherViewModel(): WeatherViewModel {
   }, [])
 
   return { status, pages, retry }
+}
+
+const NO_DAYS: readonly DailyForecast[] = []
+
+export type ForecastViewModel = {
+  readonly status: RequestStatus
+  readonly cityName: string
+  readonly days: readonly DailyForecast[]
+  readonly unit: UnitSystem
+  readonly retry: () => void
+}
+
+// Reads the same store as the home tab. Also loads on mount, for when this tab opens
+// first (deep link); loadWeather shares the request if the home tab already started one.
+export function useForecastViewModel(): ForecastViewModel {
+  const status = useWeatherStatus()
+  const forecastByCity = useForecastByCity()
+  const selectedCityId = useSelectedCityId()
+  const unit = useUnitSystem()
+  const hasForecast = Object.keys(forecastByCity).length > 0
+
+  useEffect(function () {
+    if (!hasForecast) void loadWeather()
+  }, [hasForecast])
+
+  const cityName = CITIES.find(city => city.id === selectedCityId)?.name ?? ''
+  const days = forecastByCity[selectedCityId] ?? NO_DAYS
+
+  const retry = useCallback(function () {
+    void loadWeather()
+  }, [])
+
+  return { status, cityName, days, unit, retry }
 }
 
 export type PagerViewModel = {

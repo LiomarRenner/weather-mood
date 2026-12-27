@@ -40,6 +40,7 @@ describe('toDailyForecast', () => {
   it('zips the daily arrays into one domain object per day', () => {
     expect(toDailyForecast(responseWith(DAILY))).toEqual(DAYS.map(day => ({
       date: day.date,
+      isToday: day === DAYS[0],
       condition: day.condition,
       maxCelsius: day.max,
       minCelsius: day.min,
@@ -70,6 +71,13 @@ describe('toDailyForecast', () => {
       .toEqual([DAYS[0].rain, null, null])
   })
 
+  // Regression: "Today" used to follow the position in the filtered list
+  it('keeps tomorrow from becoming Today when the first day is dropped', () => {
+    const daily = { ...DAILY, weather_code: DAILY.weather_code.map((code, index) => (index === 0 ? null : code)) }
+    const days = toDailyForecast(responseWith(daily))
+    expect(days.map(day => day.isToday)).toEqual([false, false])
+  })
+
   it('returns an empty list when the API sends no days', () => {
     const empty = { time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: [], precipitation_probability_max: [] }
     expect(toDailyForecast(responseWith(empty))).toEqual([])
@@ -80,8 +88,9 @@ describe('toDailyForecast', () => {
     for (const cityId of Object.keys(CITY_FIXTURES) as (keyof typeof CITY_FIXTURES)[]) {
       const days = toDailyForecast(await service.getForecast(cityId))
       expect(days).toHaveLength(FORECAST_DAYS)
-      expect(days).toEqual(CITY_FIXTURES[cityId].daily.map(day => ({
+      expect(days).toEqual(CITY_FIXTURES[cityId].daily.map((day, index) => ({
         date: day.date,
+        isToday: index === 0,
         condition: mapWeatherCode(day.code),
         maxCelsius: day.max,
         minCelsius: day.min,

@@ -2,11 +2,11 @@
 
 A weather app built as a playground for a hand-crafted mobile design system.
 
-> **Status: work in progress.** Weather data is mocked for now — the current focus is the design system (tokens, typography, theming) and the architecture around it, not the data layer.
+> **Status: work in progress.** The current focus is the design system (tokens, typography, theming) and the architecture around it. Weather data comes live from [Open-Meteo](https://open-meteo.com/) (no API key needed).
 
 ## Weather screen
 
-The home tab shows the current weather for five mocked cities. Swipe horizontally to move between them:
+The home tab shows the current weather for five cities. Swipe horizontally to move between them. The table lists the condition of each city in the mock data, which covers every palette:
 
 | City | Condition | Theme |
 |---|---|---|
@@ -21,7 +21,12 @@ The home tab shows the current weather for five mocked cities. Swipe horizontall
 - While swiping, the background blends between palettes on the UI thread (Reanimated) and the page dots follow the same scroll offset; the app theme switches when the page settles.
 - Tap the temperature to switch between °C + km/h and °F + mph.
 - The selected city, unit and last condition persist with MMKV, so the app reopens on the same city and theme. First launch starts on Fortaleza.
-- Data comes from a mock `WeatherService` (`createMockWeatherService`), shaped like the [Open-Meteo](https://open-meteo.com/) forecast response. To see the error and retry states, create the service with `createMockWeatherService({ shouldFail: true })` in [`modules/weather/service/index.ts`](modules/weather/service/index.ts).
+- Data comes from the Open-Meteo `WeatherService` (`createOpenMeteoWeatherService`): one request per city brings the current reading and a 7-day daily forecast. Each try times out after 10 s, network errors, timeouts, 429 and 5xx are retried with exponential backoff, and every response is validated with zod before it reaches the domain mapping in `commands.ts`.
+- The mock service (`createMockWeatherService`) returns the same response shape from fixed data. Use it in [`modules/weather/service/index.ts`](modules/weather/service/index.ts) to work offline, or with `{ shouldFail: true }` to see the error and retry states.
+
+## Forecast screen
+
+The Forecast tab lists the next 7 days of the city selected on the home tab: day, condition icon, chance of rain, low and high temperature. It uses the same palette and unit as the home tab, reads each day as one sentence to screen readers, and has loading, error (with retry) and empty states.
 
 ## Stack
 
@@ -46,7 +51,7 @@ The home tab shows the current weather for five mocked cities. Swipe horizontall
 ```
 app/        Routes (Expo Router)
 core/       Cross-cutting building blocks: theme, UI primitives
-modules/    Feature modules (weather, market)
+modules/    Feature modules (weather)
 ```
 
 Each feature module splits its concerns into `state`, `actions` (side effects), `commands` (pure business logic) and a `view-model` that wires them to the screen.

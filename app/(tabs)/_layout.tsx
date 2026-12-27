@@ -32,8 +32,8 @@ export default function TabLayout (): ReactNode {
         <Tabs.Screen name="index" options={{ tabBarLabel: 'Home', tabBarIcon: ({ color }) => (
           <UIIcon name="house" color={color === colors.tint ? 'tint' : 'muted'} />
         ) }} />
-        <Tabs.Screen name="market" options={{ tabBarLabel: 'Market', tabBarIcon: ({ color }) => (
-          <UIIcon name="store-front" color={color === colors.tint ? 'tint' : 'muted'} />
+        <Tabs.Screen name="forecast" options={{ tabBarLabel: 'Forecast', tabBarIcon: ({ color }) => (
+          <UIIcon name="cloud-sun" color={color === colors.tint ? 'tint' : 'muted'} />
         ) }} />
       </Tabs>
     </SafeAreaView>

@@ -53,6 +53,32 @@ export function createStyles(theme: ThemeTokens) {
       justifyContent: 'center',
       alignItems: 'center',
     },
+    forecastContent: {
+      flexGrow: 1,
+    },
+    forecastList: {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: theme.spacing.md,
+      overflow: 'hidden',
+    },
+    // No fixed height: rows grow with the system font scale
+    forecastRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    forecastRowDivider: {
+      borderTopColor: theme.colors.border,
+      borderTopWidth: StyleSheet.hairlineWidth,
+    },
+    forecastDay: {
+      flex: 1,
+    },
+    forecastTemperatures: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+    },
     dot: {
       height: theme.spacing.sm,
       borderRadius: theme.spacing.xs,

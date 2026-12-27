@@ -53,6 +53,7 @@ export function toDailyForecast(response: OpenMeteoForecastResponse): readonly D
 
     return [{
       date,
+      isToday: index === 0,
       condition: mapWeatherCode(code),
       maxCelsius,
       minCelsius,
@@ -99,6 +100,10 @@ export function formatHumidity(percent: number): string {
   return `${roundForDisplay(percent)}%`
 }
 
+export function formatPrecipitationChance(percent: number | null): string {
+  return percent === null ? '–' : `${roundForDisplay(percent)}%`
+}
+
 // --- Mood ---
 
 type TemperatureBand = 'cold' | 'cool' | 'mild' | 'warm'
@@ -143,6 +148,36 @@ export function conditionLabel(condition: WeatherCondition): string {
 
 export function resolveConditionTheme(condition: WeatherCondition): ThemeOverride {
   return CONDITION_PALETTES[condition]
+}
+
+// Sunday first, matching Date.prototype.getUTCDay
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+
+// "Today" comes from the API's first day (see DailyForecast.isToday), never from the
+// device clock or timezone; the weekday is read from the date itself.
+export function dayLabel(day: Pick<DailyForecast, 'date' | 'isToday'>): string {
+  if (day.isToday) return 'Today'
+  const weekday = WEEKDAYS[new Date(`${day.date}T00:00:00Z`).getUTCDay()]
+  return weekday ?? day.date
+}
+
+// Counts today, so a full response reads "7-day forecast"
+export function forecastTitle(dayCount: number): string {
+  return `${dayCount}-day forecast`
+}
+
+// One sentence per row for screen readers: "Today, Rain, high 12°C, low 6°C, 90% chance of rain"
+export function forecastDayAccessibilityLabel(day: DailyForecast, unit: UnitSystem): string {
+  const rain = day.precipitationChancePercent === null
+    ? 'chance of rain unknown'
+    : `${formatPrecipitationChance(day.precipitationChancePercent)} chance of rain`
+  return [
+    dayLabel(day),
+    conditionLabel(day.condition),
+    `low ${formatTemperature(day.minCelsius, unit)}`,
+    `high ${formatTemperature(day.maxCelsius, unit)}`,
+    rain,
+  ].join(', ')
 }
 
 // Index of the page that is (mostly) visible for a horizontal offset
