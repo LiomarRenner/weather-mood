@@ -70,4 +70,15 @@ describe('loadWeather', () => {
 
     expect(getForecast).toHaveBeenCalledTimes(CITIES.length)
   })
+
+  it('starts a new load once the running one has finished', async () => {
+    const getForecast = vi.fn(mock.getForecast)
+    const service: WeatherService = { getForecast }
+
+    await loadWeather(service)
+    expect(getForecast).toHaveBeenCalledTimes(CITIES.length)
+
+    await loadWeather(service)
+    expect(getForecast).toHaveBeenCalledTimes(CITIES.length + CITIES.length)
+  })
 })
