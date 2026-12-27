@@ -42,7 +42,14 @@ async function loadAllCities(service: WeatherService): Promise<void> {
     useWeatherStore.getState().setFailed()
     return
   }
-  useWeatherStore.getState().setWeather(indexByCity(readings), indexForecastByCity(readings))
+  const store = useWeatherStore.getState()
+  const weatherByCity = indexByCity(readings)
+  store.setWeather(weatherByCity, indexForecastByCity(readings))
+
+  // If the saved city failed, the pager opens on the first city that loaded; select it
+  // too, so the Forecast tab and the theme follow the city on screen
+  const firstLoaded = readings[0]
+  if (!weatherByCity[store.selectedCityId] && firstLoaded) store.selectCity(firstLoaded.current.cityId)
 }
 
 let pendingLoad: Promise<void> | null = null

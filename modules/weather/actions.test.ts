@@ -40,6 +40,22 @@ describe('loadWeather', () => {
     expect(forecastByCity.london?.length).toBeGreaterThan(0)
   })
 
+  it('selects the first city that loaded when the saved city fails', async () => {
+    useWeatherStore.setState({ selectedCityId: 'reykjavik' })
+
+    await loadWeather(failingFor('reykjavik'))
+
+    expect(useWeatherStore.getState().selectedCityId).toBe('fortaleza')
+  })
+
+  it('keeps the saved city when it loaded', async () => {
+    useWeatherStore.setState({ selectedCityId: 'london' })
+
+    await loadWeather(failingFor('reykjavik'))
+
+    expect(useWeatherStore.getState().selectedCityId).toBe('london')
+  })
+
   it('shows the error state only when no city loaded', async () => {
     await loadWeather(createMockWeatherService({ latencyMs: 0, shouldFail: true }))
 
