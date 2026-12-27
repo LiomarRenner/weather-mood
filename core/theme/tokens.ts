@@ -28,7 +28,7 @@ readonly typography: {
       readonly regular: string // Body copy, captions and labels
       readonly medium: string  // Navigation labels and buttons
       readonly bold: string    // Titles, city names and highlighted numbers
-      readonly display: string // The hero temperature only (ExtraBold, display optical size)
+      readonly display: string // Default for the display variant, the hero temperature (ExtraBold, display optical size)
     }
     readonly size: {
       readonly caption: number
@@ -39,7 +39,7 @@ readonly typography: {
     }
     readonly kerning: {
       readonly tight: number     // For the display weight (-1)
-      readonly standard: number  // For weights: Bold, Medium (-0.4)
+      readonly standard: number  // For the Bold and Medium weights (-0.4)
       readonly open: number      // For the Regular weight (0)
     }
     readonly maxFontScale: number // Caps system font scaling (Dynamic Type) without disabling it

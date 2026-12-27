@@ -15,7 +15,7 @@ Cabinet Grotesk also has no tabular figures (no `tnum` feature), so the numbers 
 
 Use Bricolage Grotesque, licensed under the SIL Open Font License 1.1 with no Reserved Font Name. The license text is in [`assets/fonts/OFL.txt`](../../assets/fonts/OFL.txt).
 
-React Native does not apply variable font axes reliably on Android, so the app ships four static instances. [`scripts/fonts/build-bricolage.sh`](../../scripts/fonts/build-bricolage.sh) builds them from the official variable font. The script pins the source file (`google/fonts` commit `f2b2c93`) and fonttools 4.57.0 by SHA-256, and it builds byte-identical files on every run:
+React Native does not apply variable font axes reliably on Android, so the app ships four static instances. [`scripts/fonts/build-bricolage.sh`](../../scripts/fonts/build-bricolage.sh) builds them from the official variable font. The script pins the source file (`google/fonts` commit `f2b2c93`) and fonttools 4.57.0 by SHA-256, and it fails unless the four files match the committed SHA-256 hashes, so every run builds the same bytes:
 
 | Instance | Weight | Optical size | Use |
 |---|---|---|---|
@@ -28,14 +28,15 @@ Bricolage Grotesque has no Black weight, so ExtraBold takes the hero. The width 
 
 Numbers use tabular figures through the `numeric` prop of `UIText`.
 
-The Cabinet Grotesk files are removed from the tree. The git history is not rewritten, because a rewrite would change every published commit SHA that pull requests and notes refer to. The files remain in past commits and are no longer distributed from the current tree.
+The Cabinet Grotesk files are removed from the tree. The git history is not rewritten, because a rewrite would change every published commit SHA that pull requests and notes refer to.
 
 ## Consequences
 
-- The app looks different. Bricolage Grotesque has a larger x-height (0.528 em against 0.480 em), so text reads larger at the same point size.
+- The app looks different. The Bricolage Grotesque text instances have a larger x-height (0.517 em against 0.480 em), so text reads larger at the same point size.
 - Four weights instead of eight: the thin and light weights no longer appear in small text.
 - The fonts weigh 363 KB (4 files of about 90 KB) against 303 KB before (8 files of about 38 KB).
-- Rebuilding the fonts needs only `python3` and `curl`. Nobody needs to run the script to clone and run the app.
+- The Cabinet Grotesk files are still in the public history, in `ac8d4e8` and the commits after it until this change. Removing them from the tree stops the current version from shipping them, but anyone can still get them from an old commit. The remaining fix would be a history rewrite, which this decision does not take.
+- Rebuilding the fonts needs `curl`, `python3` with the venv module and `sha256sum` or `shasum`. Nobody needs to run the script to clone and run the app.
 
 ## Alternatives considered
 
