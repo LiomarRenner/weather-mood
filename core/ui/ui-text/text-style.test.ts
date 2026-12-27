@@ -8,7 +8,7 @@ describe('resolveTextStyle', () => {
   it('uses the variant default weight', () => {
     expect(resolveTextStyle(typography, 'display')).toEqual({
       fontSize: typography.size.display,
-      fontFamily: typography.family.black,
+      fontFamily: typography.family.display,
       letterSpacing: typography.kerning.tight,
     })
   })
@@ -22,7 +22,7 @@ describe('resolveTextStyle', () => {
 
   it('derives kerning from the resolved weight, not the variant', () => {
     expect(resolveTextStyle(typography, 'body').letterSpacing).toBe(typography.kerning.open)
-    expect(resolveTextStyle(typography, 'body', 'extraBold').letterSpacing).toBe(typography.kerning.tight)
+    expect(resolveTextStyle(typography, 'body', 'display').letterSpacing).toBe(typography.kerning.tight)
     expect(resolveTextStyle(typography, 'display', 'bold').letterSpacing).toBe(typography.kerning.standard)
   })
 })

@@ -11,7 +11,7 @@ export function UIIconComponent({
   name, 
   size = 'md', 
   color = 'text', 
-  weight = 'light',
+  weight = 'regular',
 }: UIIconProps) {
   const { spacing, colors } = useTheme()
   const IconComponent = ICON_REGISTRY[name]

@@ -22,7 +22,7 @@ function DetailItem({ icon, label, value }: DetailItemProps): ReactNode {
     <UIView style={styles.detailItem} gap="xs" accessible accessibilityLabel={`${label}, ${value}`}>
       <UIIcon name={icon} color="tint" size="sm" />
       <UIText variant="caption" color="textMuted">{label}</UIText>
-      <UIText variant="label" weight="extraBold">{value}</UIText>
+      <UIText variant="label" weight="bold" numeric>{value}</UIText>
     </UIView>
   )
 }

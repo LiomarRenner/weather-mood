@@ -13,24 +13,19 @@ export type TextStyleTokens = {
 }
 
 const DEFAULT_WEIGHT: Record<UITextVariant, UITextWeight> = {
-  display: 'black',
+  display: 'display',
   title: 'bold',
   label: 'medium',
   body: 'regular',
-  caption: 'light',
-  tiny: 'thin',
+  caption: 'regular',
 } as const
 
 // Heavier weights need tighter tracking
 const KERNING_BY_WEIGHT: Record<UITextWeight, Kerning> = {
-  black: 'tight',
-  extraBold: 'tight',
+  display: 'tight',
   bold: 'standard',
   medium: 'standard',
   regular: 'open',
-  light: 'open',
-  extraLight: 'open',
-  thin: 'open',
 } as const
 
 export function resolveTextStyle(

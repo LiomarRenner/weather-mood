@@ -52,7 +52,7 @@ function WeatherPageComponent({ page, width, height }: WeatherPageProps): ReactN
         accessibilityLabel={`Temperature ${temperature}`}
         accessibilityHint={UNIT_HINTS[unit]}
       >
-        <UIText variant="display">{temperature}</UIText>
+        <UIText variant="display" numeric>{temperature}</UIText>
       </UIPressable>
 
       <UIText variant="label">{moodLine(weather.condition, weather.temperatureCelsius)}</UIText>
