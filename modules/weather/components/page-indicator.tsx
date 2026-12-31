@@ -20,7 +20,7 @@ function PageDot({ index, pageWidth, scrollX }: PageDotProps): ReactNode {
   const { spacing, opacity } = useTheme()
   const inactiveWidth = spacing.sm
   const activeWidth = spacing.lg
-  const inactiveOpacity = opacity.disabled
+  const inactiveOpacity = opacity.inactive
 
   // Same scroll offset as the background: the dot grows as its page comes into view
   const animatedStyle = useAnimatedStyle(function () {

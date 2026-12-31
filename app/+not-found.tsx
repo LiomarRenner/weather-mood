@@ -44,9 +44,11 @@ function createStyles(theme: ThemeTokens) {
       textAlign: 'center',
     },
     homeButton: {
+      minHeight: theme.size.minTouchTarget,
+      justifyContent: 'center',
       borderColor: theme.colors.tint,
       borderWidth: StyleSheet.hairlineWidth,
-      borderRadius: theme.spacing.lg,
+      borderRadius: theme.radius.full,
     },
   })
 }

@@ -120,6 +120,12 @@ export function formatPrecipitationChance(percent: number | null): string {
   return percent === null ? '–' : `${roundForDisplay(percent)}%`
 }
 
+// On screen, negative temperatures use the typographic minus sign (U+2212): "−4°C".
+// Accessibility labels keep formatTemperature's hyphen, which screen readers say as "minus".
+export function formatVisibleTemperature(celsius: number, unit: UnitSystem): string {
+  return formatTemperature(celsius, unit).replace(/^-/, '\u2212')
+}
+
 // --- Mood ---
 
 type TemperatureBand = 'cold' | 'cool' | 'mild' | 'warm'

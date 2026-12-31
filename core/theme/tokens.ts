@@ -45,9 +45,17 @@ readonly typography: {
     }
     readonly maxFontScale: number // Caps system font scaling (Dynamic Type) without disabling it
   }
+  readonly radius: {
+    readonly md: number   // Cards and lists
+    readonly full: number // Pills and dots: any value past half the height rounds the ends
+  }
+  readonly size: {
+    readonly minTouchTarget: number // Apple HIG 44 pt (Android suggests 48 dp); above the 24 px of WCAG 2.5.8
+  }
   readonly opacity: {
     readonly pressed: number
-    readonly disabled: number
+    readonly disabled: number // A control that cannot be used right now
+    readonly inactive: number // Usable but not selected, like a pager dot; still 3:1 (palettes.test.ts)
   }
 }
 
@@ -90,9 +98,17 @@ const sharedTokens = {
     },
     maxFontScale: 1.3,
   },
+  radius: {
+    md: 16,
+    full: 999,
+  },
+  size: {
+    minTouchTarget: 44,
+  },
   opacity: {
     pressed: 0.6,
     disabled: 0.4,
+    inactive: 0.7,
   },
 } as const
 

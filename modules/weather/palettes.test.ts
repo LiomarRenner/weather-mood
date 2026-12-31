@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { AA_NORMAL_TEXT, contrastRatio } from '@/core/theme/contrast'
+import { AA_NON_TEXT, AA_NORMAL_TEXT, blendColors, contrastRatio } from '@/core/theme/contrast'
+import { DefaultDarkTheme, DefaultLightTheme } from '@/core/theme/tokens'
 import { CONDITION_PALETTES } from './palettes'
 
 const FOREGROUNDS = ['text', 'textMuted', 'tint', 'iconDefault'] as const
@@ -25,6 +26,18 @@ describe('CONDITION_PALETTES', () => {
         })
       }
     }
+  }
+
+  // The inactive pager dot at rest: the tint at opacity.inactive over the page background.
+  // Palettes override only colors; opacity comes from the shared tokens of every theme.
+  // While dragging, the background is a blend of two pages for a moment; that is not covered.
+  const themes = { ...CONDITION_PALETTES, defaultLight: DefaultLightTheme, defaultDark: DefaultDarkTheme }
+  for (const [name, theme] of Object.entries(themes)) {
+    it(`${name}: the inactive pager dot meets 3:1 against the background`, () => {
+      const { tint, background } = theme.colors
+      const dot = blendColors(tint, background, DefaultLightTheme.opacity.inactive)
+      expect(contrastRatio(dot, background)).toBeGreaterThanOrEqual(AA_NON_TEXT)
+    })
   }
 
   it('uses the owner-defined light/dark mode per condition', () => {

@@ -4,6 +4,7 @@ import {
   conditionLabel,
   formatHumidity,
   formatTemperature,
+  formatVisibleTemperature,
   formatWindSpeed,
   kmhToMph,
   mapWeatherCode,
@@ -186,5 +187,18 @@ describe('pageIndexForOffset', () => {
 
   it('returns 0 before the list is measured', () => {
     expect(pageIndexForOffset(PAGING.width, 0, PAGING.count)).toBe(0)
+  })
+})
+
+describe('formatVisibleTemperature', () => {
+  const FREEZING_CELSIUS = -4
+  const MILD_CELSIUS = 12
+
+  it('uses the typographic minus sign for negative values', () => {
+    expect(formatVisibleTemperature(FREEZING_CELSIUS, 'metric')).toBe('\u22124°C')
+  })
+
+  it('leaves positive values as formatTemperature shows them', () => {
+    expect(formatVisibleTemperature(MILD_CELSIUS, 'imperial')).toBe(formatTemperature(MILD_CELSIUS, 'imperial'))
   })
 })
