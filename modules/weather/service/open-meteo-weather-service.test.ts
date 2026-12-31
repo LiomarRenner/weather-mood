@@ -21,10 +21,16 @@ const HTTP = {
 const THREE_ATTEMPTS = 3
 const SHORT_TIMEOUT_MS = 5
 const TWO_CALLS = 2
-const NO_WAIT = { attempts: THREE_ATTEMPTS, wait: () => Promise.resolve() } as const
+const NO_WAIT = { attempts: THREE_ATTEMPTS, wait: () => Promise.resolve(), random: () => 0 } as const
+const RETRY_AFTER_S = 2
+const MS_PER_SECOND = 1000
+const RETRY_AFTER_MS = RETRY_AFTER_S * MS_PER_SECOND
+const LONG_TIMEOUT_MS = 10_000
+const SHORT_BUDGET_MS = 50
+const OVER_CAP_S = 60
 
-function jsonResponse(body: unknown, status: number = HTTP.ok): Response {
-  return new Response(JSON.stringify(body), { status })
+function jsonResponse(body: unknown, status: number = HTTP.ok, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers })
 }
 
 async function tokyoPayload(): Promise<unknown> {
@@ -78,6 +84,48 @@ describe('createOpenMeteoWeatherService', () => {
 
     await expect(service.getForecast('tokyo')).resolves.toEqual(payload)
     expect(request).toHaveBeenCalledTimes(TWO_CALLS)
+  })
+
+  it.each([HTTP.tooMany, HTTP.unavailable])('waits as long as Retry-After asks on a %i', async status => {
+    const payload = await tokyoPayload()
+    const waits: number[] = []
+    const request = vi.fn<FetchLike>()
+      .mockResolvedValueOnce(jsonResponse({}, status, { 'Retry-After': String(RETRY_AFTER_S) }))
+      .mockResolvedValueOnce(jsonResponse(payload))
+    const retry = { ...NO_WAIT, wait(ms: number) { waits.push(ms); return Promise.resolve() } }
+    const service = createOpenMeteoWeatherService({ fetch: request, retry })
+
+    await expect(service.getForecast('tokyo')).resolves.toEqual(payload)
+    expect(waits).toEqual([RETRY_AFTER_MS])
+  })
+
+  it('fails at once when a 429 asks to wait longer than the cap', async () => {
+    const request = vi.fn<FetchLike>().mockResolvedValue(jsonResponse({}, HTTP.tooMany, { 'Retry-After': String(OVER_CAP_S) }))
+    const service = createOpenMeteoWeatherService({ fetch: request, retry: NO_WAIT })
+
+    await expect(service.getForecast('tokyo')).rejects.toThrow('responded 429')
+    expect(request).toHaveBeenCalledOnce()
+  })
+
+  it('ends a request when the load budget runs out, before its own timeout', async () => {
+    vi.useFakeTimers()
+    const start = Date.now()
+    let abortedAfterMs = -1
+    const request = vi.fn<FetchLike>().mockImplementation(function (_url, { signal }) {
+      return new Promise(function (_resolve, reject) {
+        signal.addEventListener('abort', function () {
+          abortedAfterMs = Date.now() - start
+          reject(new DOMException('Aborted', 'AbortError'))
+        })
+      })
+    })
+    const retry = { ...NO_WAIT, attempts: 1, totalTimeoutMs: SHORT_BUDGET_MS }
+    const service = createOpenMeteoWeatherService({ fetch: request, timeoutMs: LONG_TIMEOUT_MS, retry })
+
+    const result = expect(service.getForecast('tokyo')).rejects.toThrow('Aborted')
+    await vi.runAllTimersAsync()
+    await result
+    expect(abortedAfterMs).toBe(SHORT_BUDGET_MS)
   })
 
   it('gives up after every attempt answers 503 and rethrows', async () => {
