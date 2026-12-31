@@ -85,9 +85,25 @@ function roundForDisplay(value: number): number {
   return Math.round(value) || 0
 }
 
+function temperatureInUnit(celsius: number, unit: UnitSystem): number {
+  return roundForDisplay(unit === 'metric' ? celsius : celsiusToFahrenheit(celsius))
+}
+
+export function unitSymbol(unit: UnitSystem): string {
+  return unit === 'metric' ? '°C' : '°F'
+}
+
+// With the unit letter and an ASCII hyphen: "-4°C". Screen readers say "minus" for it
 export function formatTemperature(celsius: number, unit: UnitSystem): string {
-  const value = unit === 'metric' ? celsius : celsiusToFahrenheit(celsius)
-  return `${roundForDisplay(value)}°${unit === 'metric' ? 'C' : 'F'}`
+  return `${temperatureInUnit(celsius, unit)}${unitSymbol(unit)}`
+}
+
+const MINUS_SIGN = '\u2212'
+
+// For lists whose header names the unit: "−4°", with the typographic minus sign (U+2212)
+export function formatCompactTemperature(celsius: number, unit: UnitSystem): string {
+  const value = temperatureInUnit(celsius, unit)
+  return value < 0 ? `${MINUS_SIGN}${-value}°` : `${value}°`
 }
 
 export function formatWindSpeed(kmh: number, unit: UnitSystem): string {
@@ -161,9 +177,9 @@ export function dayLabel(day: Pick<DailyForecast, 'date' | 'isToday'>): string {
   return weekday ?? day.date
 }
 
-// Counts today, so a full response reads "7-day forecast"
-export function forecastTitle(dayCount: number): string {
-  return `${dayCount}-day forecast`
+// Counts today, so a full response reads "7-day forecast, °C"; the rows show "°" alone
+export function forecastTitle(dayCount: number, unit: UnitSystem): string {
+  return `${dayCount}-day forecast, ${unitSymbol(unit)}`
 }
 
 // One sentence per row for screen readers: "Today, Rain, high 12°C, low 6°C, 90% chance of rain"
@@ -211,4 +227,33 @@ export function pagerAlignmentOffset({
   if (index < 0 || pageWidth <= 0) return null
   const offset = index * pageWidth
   return Math.abs(currentOffset - offset) < ALIGNED_TOLERANCE_PX ? null : offset
+}
+
+// --- Forecast row layout ---
+
+// Row text grows up to twice its size; past that it would not fit a phone in two lines
+export const FORECAST_ROW_MAX_FONT_SCALE = 2
+// From this system font scale on, one line no longer fits the day, icon, rain and temperatures
+const FORECAST_ROW_STACKED_FROM_SCALE = 1.3
+
+// inline: day, icon, rain and temperatures on one line.
+// stacked: day and temperatures, then icon and rain below.
+export type ForecastRowLayout = 'inline' | 'stacked'
+
+export function layoutForFontScale(fontScale: number): ForecastRowLayout {
+  return fontScale >= FORECAST_ROW_STACKED_FROM_SCALE ? 'stacked' : 'inline'
+}
+
+// Every text each forecast column shows; the list sizes the column to the widest, so values line
+// up from row to row without reserving room for extremes the list does not have
+export function forecastColumnTexts(days: readonly DailyForecast[], unit: UnitSystem): {
+  readonly min: readonly string[]
+  readonly max: readonly string[]
+  readonly precipitation: readonly string[]
+} {
+  return {
+    min: days.map(function (day) { return formatCompactTemperature(day.minCelsius, unit) }),
+    max: days.map(function (day) { return formatCompactTemperature(day.maxCelsius, unit) }),
+    precipitation: days.map(function (day) { return formatPrecipitationChance(day.precipitationChancePercent) }),
+  }
 }

@@ -68,6 +68,10 @@ export function createStyles(theme: ThemeTokens) {
       flexDirection: 'row',
       alignItems: 'center',
     },
+    // Two lines at large font sizes: day and temperatures, then icon and rain
+    forecastRowStacked: {
+      flexDirection: 'column',
+    },
     forecastRowDivider: {
       borderTopColor: theme.colors.border,
       borderTopWidth: StyleSheet.hairlineWidth,
@@ -75,9 +79,9 @@ export function createStyles(theme: ThemeTokens) {
     forecastDay: {
       flex: 1,
     },
-    forecastTemperatures: {
-      flexDirection: 'row',
-      justifyContent: 'flex-end',
+    // Fixed-width column from columnWidth, so values line up on the right
+    forecastNumber: {
+      textAlign: 'right',
     },
     dot: {
       height: theme.spacing.sm,
