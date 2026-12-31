@@ -35,7 +35,10 @@ describe('columnWidth', () => {
     const at2 = columnWidth({ ...base, texts: ['100%'], fontScale: MAX_SCALE })
     const at3 = columnWidth({ ...base, texts: ['100%'], fontScale: ABOVE_MAX_SCALE })
 
-    expect(at2).toBeGreaterThanOrEqual(at1 * MAX_SCALE - 1)
+    const em = [...'100%'].reduce(function (sum, char) { return sum + (regular[char] ?? 0) }, 0)
+
+    expect(at1).toBe(Math.ceil(em * FONT_SIZE + SLACK))
+    expect(at2).toBe(Math.ceil((em * FONT_SIZE + SLACK) * MAX_SCALE))
     expect(at3).toBe(at2)
   })
 

@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from 'react'
 import { useThemedStyles } from '@/core/theme'
 import { UIIcon } from '@/core/ui/ui-icon'
-import { UIText } from '@/core/ui/ui-text'
+import { UIText, type UITextVariant, type UITextWeight } from '@/core/ui/ui-text'
 import { UIView } from '@/core/ui/ui-view'
 import {
   dayLabel,
@@ -15,12 +15,22 @@ import { createStyles } from '../styles'
 import { type DailyForecast, type UnitSystem } from '../types'
 import { CONDITION_ICONS } from './condition-icon'
 
-// Shared by every row, so the numbers line up down the list
+// Text style of each numeric column; the list sizes the columns from the same values
+export const FORECAST_COLUMN_TEXT = {
+  precipitation: { variant: 'caption', weight: 'regular' },
+  min: { variant: 'label', weight: 'medium' },
+  max: { variant: 'label', weight: 'bold' },
+} as const satisfies Record<string, { variant: UITextVariant, weight: UITextWeight }>
+
+type ColumnStyle = { readonly minWidth: number }
+
+// Shared by every row, so the numbers line up down the list. minWidth, not width: if a value
+// renders wider than estimated (Bold Text, a fallback font), its column grows instead of cutting it
 export type ForecastColumns = {
   readonly layout: ForecastRowLayout
-  readonly precipitationWidth: number
-  readonly minWidth: number
-  readonly maxWidth: number
+  readonly precipitation: ColumnStyle
+  readonly min: ColumnStyle
+  readonly max: ColumnStyle
 }
 
 type ForecastDayRowProps = {
@@ -59,12 +69,13 @@ function ForecastDayRowComponent({ day, index, unit, columns }: ForecastDayRowPr
       <UIView style={styles.row} gap="xs">
         <UIIcon name="drop" color="muted" size="xs" />
         <UIText
-          variant="caption"
+          variant={FORECAST_COLUMN_TEXT.precipitation.variant}
+          weight={FORECAST_COLUMN_TEXT.precipitation.weight}
           color="textMuted"
           numeric
           numberOfLines={1}
           maxFontSizeMultiplier={FORECAST_ROW_MAX_FONT_SCALE}
-          style={[styles.forecastNumber, { width: columns.precipitationWidth }]}
+          style={[styles.forecastNumber, columns.precipitation]}
         >
           {formatPrecipitationChance(day.precipitationChancePercent)}
         </UIText>
@@ -74,22 +85,23 @@ function ForecastDayRowComponent({ day, index, unit, columns }: ForecastDayRowPr
   const temperatures = (
     <UIView style={styles.row} gap="sm">
       <UIText
-        variant="label"
+        variant={FORECAST_COLUMN_TEXT.min.variant}
+        weight={FORECAST_COLUMN_TEXT.min.weight}
         color="textMuted"
         numeric
         numberOfLines={1}
         maxFontSizeMultiplier={FORECAST_ROW_MAX_FONT_SCALE}
-        style={[styles.forecastNumber, { width: columns.minWidth }]}
+        style={[styles.forecastNumber, columns.min]}
       >
         {formatCompactTemperature(day.minCelsius, unit)}
       </UIText>
       <UIText
-        variant="label"
-        weight="bold"
+        variant={FORECAST_COLUMN_TEXT.max.variant}
+        weight={FORECAST_COLUMN_TEXT.max.weight}
         numeric
         numberOfLines={1}
         maxFontSizeMultiplier={FORECAST_ROW_MAX_FONT_SCALE}
-        style={[styles.forecastNumber, { width: columns.maxWidth }]}
+        style={[styles.forecastNumber, columns.max]}
       >
         {formatCompactTemperature(day.maxCelsius, unit)}
       </UIText>

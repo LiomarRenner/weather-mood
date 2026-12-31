@@ -32,9 +32,10 @@ function textWidthEm(widths: GlyphWidths, text: string): number {
 // Width, in points, of a column of numeric text (tabular digits), so values line up from row to row
 export function columnWidth(input: ColumnWidthInput): number {
   const widths: GlyphWidths = GLYPH_WIDTHS_EM[input.weight]
+  // Linear scaling: Android 14+ grows large text less than fontScale, so there this is an upper bound
   const scale = Math.min(input.fontScale, input.maxFontScale)
   const fontSize = input.fontSize * scale
-  // Negative tracking is left unscaled: on a platform that does not scale it, the column still fits
+  // Negative tracking is left unscaled, so the estimate only errs wider
   const tracking = input.letterSpacing * (input.letterSpacing < 0 ? 1 : scale)
 
   const widest = Math.max(0, ...input.texts.map(function (text) {
