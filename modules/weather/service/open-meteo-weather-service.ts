@@ -2,7 +2,7 @@ import { CITIES } from '../cities'
 import { type City, type CityId } from '../types'
 import { type OpenMeteoForecastResponse } from './open-meteo'
 import { openMeteoForecastSchema } from './open-meteo-schema'
-import { type RetryOptions, WeatherRequestError, withRetry } from './retry'
+import { parseRetryAfter, retryWithBackoff, type RetryOptions, WeatherRequestError } from './retry'
 import { type WeatherService } from './weather-service'
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast'
@@ -29,7 +29,8 @@ export type FetchLike = (url: string, init: { readonly signal: AbortSignal }) =>
 
 export type OpenMeteoServiceOptions = {
   readonly fetch?: FetchLike
-  // Per try; the request is aborted when it runs out
+  // Per try, and never past the load's total budget (RetryOptions.totalTimeoutMs);
+  // the request is aborted when it runs out
   readonly timeoutMs?: number
   readonly retry?: RetryOptions
 }
@@ -52,7 +53,22 @@ export function isRetryableStatus(status: number): boolean {
   return status === TOO_MANY_REQUESTS || status >= SERVER_ERROR_MIN
 }
 
-async function fetchForecast(url: string, request: FetchLike, timeoutMs: number): Promise<OpenMeteoForecastResponse> {
+// A 429 carries the wait the server asked for, so the retry honors it
+function responseError(response: Response, now: () => number): WeatherRequestError {
+  const retryAfterMs = response.status === TOO_MANY_REQUESTS
+    ? parseRetryAfter(response.headers.get('Retry-After'), now())
+    : undefined
+  return new WeatherRequestError(`Open-Meteo responded ${response.status}`, isRetryableStatus(response.status), { retryAfterMs })
+}
+
+type FetchContext = {
+  readonly request: FetchLike
+  readonly timeoutMs: number
+  readonly now: () => number
+}
+
+async function fetchForecast(url: string, context: FetchContext): Promise<OpenMeteoForecastResponse> {
+  const { request, timeoutMs, now } = context
   const controller = new AbortController()
   const timer = setTimeout(function () {
     controller.abort()
@@ -60,9 +76,7 @@ async function fetchForecast(url: string, request: FetchLike, timeoutMs: number)
 
   try {
     const response = await request(url, { signal: controller.signal })
-    if (!response.ok) {
-      throw new WeatherRequestError(`Open-Meteo responded ${response.status}`, isRetryableStatus(response.status))
-    }
+    if (!response.ok) throw responseError(response, now)
     // A body that is not JSON (a cut-off transfer, a captive portal page) throws a
     // SyntaxError and is retried; JSON of the wrong shape will not change, so it is not
     const result = openMeteoForecastSchema.safeParse(await response.json())
@@ -75,18 +89,20 @@ async function fetchForecast(url: string, request: FetchLike, timeoutMs: number)
   }
 }
 
-// Live data, no API key needed
+// Live data, no API key needed. Each load retries with jittered backoff inside a total budget.
 export function createOpenMeteoWeatherService(options: OpenMeteoServiceOptions = {}): WeatherService {
   const request: FetchLike = options.fetch ?? fetch
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
+  const now = options.retry?.now ?? Date.now
 
-  const service: WeatherService = {
+  return {
     getForecast(cityId: CityId) {
       const city = CITIES.find(candidate => candidate.id === cityId)
       if (!city) return Promise.reject(new WeatherRequestError(`Unknown city ${cityId}`, false))
-      return fetchForecast(buildForecastUrl(city), request, timeoutMs)
+      const url = buildForecastUrl(city)
+      return retryWithBackoff(function ({ remainingMs }) {
+        return fetchForecast(url, { request, timeoutMs: Math.min(timeoutMs, remainingMs), now })
+      }, options.retry)
     },
   }
-
-  return withRetry(service, options.retry)
 }

@@ -22,9 +22,12 @@ const THREE_ATTEMPTS = 3
 const SHORT_TIMEOUT_MS = 5
 const TWO_CALLS = 2
 const NO_WAIT = { attempts: THREE_ATTEMPTS, wait: () => Promise.resolve() } as const
+const RETRY_AFTER_S = 2
+const RETRY_AFTER_MS = 2000
+const OVER_CAP_S = 60
 
-function jsonResponse(body: unknown, status: number = HTTP.ok): Response {
-  return new Response(JSON.stringify(body), { status })
+function jsonResponse(body: unknown, status: number = HTTP.ok, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers })
 }
 
 async function tokyoPayload(): Promise<unknown> {
@@ -78,6 +81,27 @@ describe('createOpenMeteoWeatherService', () => {
 
     await expect(service.getForecast('tokyo')).resolves.toEqual(payload)
     expect(request).toHaveBeenCalledTimes(TWO_CALLS)
+  })
+
+  it('waits as long as Retry-After asks on a 429', async () => {
+    const payload = await tokyoPayload()
+    const waits: number[] = []
+    const request = vi.fn<FetchLike>()
+      .mockResolvedValueOnce(jsonResponse({}, HTTP.tooMany, { 'Retry-After': String(RETRY_AFTER_S) }))
+      .mockResolvedValueOnce(jsonResponse(payload))
+    const retry = { ...NO_WAIT, random: () => 0, wait(ms: number) { waits.push(ms); return Promise.resolve() } }
+    const service = createOpenMeteoWeatherService({ fetch: request, retry })
+
+    await expect(service.getForecast('tokyo')).resolves.toEqual(payload)
+    expect(waits).toEqual([RETRY_AFTER_MS])
+  })
+
+  it('fails at once when a 429 asks to wait longer than the cap', async () => {
+    const request = vi.fn<FetchLike>().mockResolvedValue(jsonResponse({}, HTTP.tooMany, { 'Retry-After': String(OVER_CAP_S) }))
+    const service = createOpenMeteoWeatherService({ fetch: request, retry: NO_WAIT })
+
+    await expect(service.getForecast('tokyo')).rejects.toThrow('responded 429')
+    expect(request).toHaveBeenCalledOnce()
   })
 
   it('gives up after every attempt answers 503 and rethrows', async () => {
