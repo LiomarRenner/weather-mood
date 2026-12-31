@@ -32,11 +32,16 @@ function WeatherPagerComponent({ pages }: WeatherPagerProps): ReactNode {
     pageWidth,
     pageHeight,
     onListLayout,
+    listRef,
     initialIndex,
     scrollX,
     scrollHandler,
     backgroundStyle,
+    onScrollBeginDrag,
+    onScrollEndDrag,
+    onMomentumScrollBegin,
     onMomentumScrollEnd,
+    onContentSizeChange,
   } = usePagerViewModel(pages)
 
   const renderItem = useCallback(function ({ item }: ListRenderItemInfo<WeatherPageData>) {
@@ -51,6 +56,7 @@ function WeatherPagerComponent({ pages }: WeatherPagerProps): ReactNode {
       <UIView style={styles.pager} onLayout={onListLayout}>
         {pageHeight > 0 && (
           <AnimatedFlashList
+            ref={listRef}
             data={pages}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
@@ -60,7 +66,11 @@ function WeatherPagerComponent({ pages }: WeatherPagerProps): ReactNode {
             initialScrollIndex={initialIndex}
             onScroll={scrollHandler}
             scrollEventThrottle={SCROLL_EVENT_THROTTLE_MS}
+            onScrollBeginDrag={onScrollBeginDrag}
+            onScrollEndDrag={onScrollEndDrag}
+            onMomentumScrollBegin={onMomentumScrollBegin}
             onMomentumScrollEnd={onMomentumScrollEnd}
+            onContentSizeChange={onContentSizeChange}
           />
         )}
       </UIView>

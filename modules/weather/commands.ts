@@ -180,9 +180,35 @@ export function forecastDayAccessibilityLabel(day: DailyForecast, unit: UnitSyst
   ].join(', ')
 }
 
+// Sub-pixel differences left by layout rounding do not count as a misaligned pager
+const ALIGNED_TOLERANCE_PX = 1
+
 // Index of the page that is (mostly) visible for a horizontal offset
 export function pageIndexForOffset(offset: number, pageWidth: number, pageCount: number): number {
   if (pageWidth <= 0 || pageCount <= 0) return 0
   const index = Math.round(offset / pageWidth)
   return Math.min(Math.max(index, 0), pageCount - 1)
+}
+
+// Offset that puts the selected city's page on screen, or null when the pager is already
+// there or the city has no page yet. Covers a new page width (rotation) and pages that
+// load late or shift the list. The selected city follows every settled swipe, so a city
+// the user moved away from never pulls the pager back.
+export type PagerPosition = {
+  readonly pageCityIds: readonly CityId[]
+  readonly selectedCityId: CityId
+  readonly pageWidth: number
+  readonly currentOffset: number
+}
+
+export function pagerAlignmentOffset({
+  pageCityIds,
+  selectedCityId,
+  pageWidth,
+  currentOffset,
+}: PagerPosition): number | null {
+  const index = pageCityIds.indexOf(selectedCityId)
+  if (index < 0 || pageWidth <= 0) return null
+  const offset = index * pageWidth
+  return Math.abs(currentOffset - offset) < ALIGNED_TOLERANCE_PX ? null : offset
 }
