@@ -6,7 +6,7 @@ import { useTheme, useThemedStyles, type ThemeTokens } from '@/core/theme'
 import { UIIcon } from '@/core/ui/ui-icon'
 
 export default function TabLayout (): ReactNode {
-  const { colors, spacing, typography } = useTheme()
+  const { colors, typography } = useTheme()
   const styles = useThemedStyles(createStyles)
 
   return (
@@ -16,12 +16,11 @@ export default function TabLayout (): ReactNode {
           headerShown: false,
           tabBarActiveTintColor: colors.tint,
           tabBarInactiveTintColor: colors.iconDefault,
+          // No fixed height: the tab bar adds the bottom safe area inset and grows with its label
           tabBarStyle: {
             elevation: 0,
             borderTopWidth: 0,
             backgroundColor: colors.surface,
-            height: spacing.xxl,       
-            paddingBottom: spacing.sm,
           },
           tabBarLabelStyle: {
             fontSize: typography.size.caption,

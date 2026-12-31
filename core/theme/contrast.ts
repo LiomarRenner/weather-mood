@@ -19,6 +19,8 @@ const LUMINANCE_OFFSET = 0.05
 // WCAG AA minimum ratios
 export const AA_NORMAL_TEXT = 4.5
 export const AA_LARGE_TEXT = 3
+// WCAG 1.4.11: icons, controls and other graphics that carry meaning
+export const AA_NON_TEXT = 3
 
 type RgbChannels = readonly [number, number, number]
 
@@ -39,6 +41,19 @@ function linearize(channel: number): number {
   return srgb <= LINEAR_THRESHOLD
     ? srgb / LINEAR_DIVISOR
     : ((srgb + GAMMA_OFFSET) / GAMMA_DIVISOR) ** GAMMA_EXPONENT
+}
+
+const HEX_CHANNEL_DIGITS = 2
+
+// The color seen when foreground is drawn at the given opacity over background
+export function blendColors(foreground: string, background: string, alpha: number): string {
+  const front = parseHexColor(foreground)
+  const back = parseHexColor(background)
+  const channels = front.map(function (value, index) {
+    const mixed = Math.round(value * alpha + (back[index] ?? 0) * (1 - alpha))
+    return mixed.toString(HEX_RADIX).padStart(HEX_CHANNEL_DIGITS, '0')
+  })
+  return `#${channels.join('')}`
 }
 
 export function relativeLuminance(color: string): number {

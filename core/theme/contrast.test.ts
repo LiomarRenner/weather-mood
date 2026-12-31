@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { contrastRatio, relativeLuminance } from './contrast'
+import { blendColors, contrastRatio, relativeLuminance } from './contrast'
 
 const MAX_RATIO = 21
 const REFERENCE_GRAY_RATIO = 4.54
 const REFERENCE_PRECISION = 2
+const HALF = 0.5
 
 describe('relativeLuminance', () => {
   it('returns 0 for black and 1 for white', () => {
@@ -33,5 +34,16 @@ describe('contrastRatio', () => {
   it('matches a known reference value', () => {
     // #767676 on white is the classic "just passes AA" gray (4.54:1)
     expect(contrastRatio('#767676', '#ffffff')).toBeCloseTo(REFERENCE_GRAY_RATIO, REFERENCE_PRECISION)
+  })
+})
+
+describe('blendColors', () => {
+  it('returns the foreground when opaque and the background when transparent', () => {
+    expect(blendColors('#336699', '#ffffff', 1)).toBe('#336699')
+    expect(blendColors('#336699', '#ffffff', 0)).toBe('#ffffff')
+  })
+
+  it('mixes each channel by the opacity', () => {
+    expect(blendColors('#000000', '#ffffff', HALF)).toBe('#808080')
   })
 })
