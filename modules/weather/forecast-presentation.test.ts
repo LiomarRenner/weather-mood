@@ -60,8 +60,8 @@ describe('forecastDayAccessibilityLabel', () => {
 })
 
 describe('forecastTitle', () => {
-  it('counts the days, today included', () => {
-    expect(forecastTitle(WEEK)).toBe('7-day forecast')
-    expect(forecastTitle(1)).toBe('1-day forecast')
+  it('counts the days, today included, and names the unit', () => {
+    expect(forecastTitle(WEEK, 'metric')).toBe('7-day forecast, °C')
+    expect(forecastTitle(1, 'imperial')).toBe('1-day forecast, °F')
   })
 })
