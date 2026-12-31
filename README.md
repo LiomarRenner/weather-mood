@@ -21,7 +21,7 @@ The home tab shows the current weather for five cities. Swipe horizontally to mo
 - While swiping, the background blends between palettes on the UI thread (Reanimated) and the page dots follow the same scroll offset; the app theme switches when the page settles.
 - Tap the temperature to switch between °C + km/h and °F + mph.
 - The selected city, unit and last condition persist with MMKV, so the app reopens on the same city and theme. First launch starts on Fortaleza.
-- Data comes from the Open-Meteo `WeatherService` (`createOpenMeteoWeatherService`): one request per city brings the current reading and a 7-day daily forecast. Each try times out after 10 s, network errors, timeouts, 429 and 5xx are retried with exponential backoff, and every response is validated with zod before it reaches the domain mapping in `commands.ts`.
+- Data comes from the Open-Meteo `WeatherService` (`createOpenMeteoWeatherService`): one request per city brings the current reading and a 7-day daily forecast. Network errors, timeouts, 429 and 5xx get up to 3 tries with jittered exponential backoff; a `Retry-After` of up to 10 s is honored, and a longer one fails the load at once. Each try times out after 10 s, and one city's tries share a 20 s budget. Every response is validated with zod before it reaches the domain mapping in `commands.ts`.
 - The mock service (`createMockWeatherService`) returns the same response shape from fixed data. Use it in [`modules/weather/service/index.ts`](modules/weather/service/index.ts) to work offline, or with `{ shouldFail: true }` to see the error and retry states.
 
 ## Forecast screen

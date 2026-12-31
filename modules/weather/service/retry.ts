@@ -81,16 +81,17 @@ export function nextDelay(input: DelayInput): number | undefined {
 
 const MS_PER_SECOND = 1000
 const DELTA_SECONDS = /^\d+$/
-// Every HTTP date format starts with the day name ("Sun, 06 Nov 1994 08:49:37 GMT")
-const HTTP_DATE_START = /^[a-z]/i
+// IMF-fixdate, the only date format servers may send: "Sun, 06 Nov 1994 08:49:37 GMT".
+// Date.parse alone accepts far looser strings.
+const IMF_FIXDATE = /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/
 
-// Retry-After is either a number of seconds or an HTTP date (RFC 9110, section 10.2.3).
+// Retry-After is either a number of seconds or an IMF-fixdate (RFC 9110, section 10.2.3).
 // Returns the wait in ms, never negative, or undefined when the header is missing or unreadable.
 export function parseRetryAfter(header: string | null, nowMs: number): number | undefined {
   const value = header?.trim()
   if (!value) return undefined
   if (DELTA_SECONDS.test(value)) return Number(value) * MS_PER_SECOND
-  const date = HTTP_DATE_START.test(value) ? Date.parse(value) : Number.NaN
+  const date = IMF_FIXDATE.test(value) ? Date.parse(value) : Number.NaN
   return Number.isNaN(date) ? undefined : Math.max(0, date - nowMs)
 }
 
@@ -99,9 +100,6 @@ export type AttemptContext = {
   readonly remainingMs: number
 }
 
-// Retries a failed task with jittered exponential backoff. Rethrows the last error when the
-// tries run out, the error cannot be retried, the server asks for too long a wait, or the
-// next wait would end past the total budget.
 type ResolvedRetryOptions = Required<RetryOptions>
 
 function resolveRetryOptions(options: RetryOptions): ResolvedRetryOptions {
@@ -116,6 +114,9 @@ function resolveRetryOptions(options: RetryOptions): ResolvedRetryOptions {
   }
 }
 
+// Retries a failed task with jittered exponential backoff. Rethrows the last error when the
+// tries run out, the error cannot be retried, the server asks for too long a wait, or the
+// next wait would end past the total budget (or did, because the timer fired late).
 export async function retryWithBackoff<T>(
   task: (context: AttemptContext) => Promise<T>,
   options: RetryOptions = {},
@@ -137,11 +138,13 @@ export async function retryWithBackoff<T>(
       })
       if (delay === undefined || settings.now() + delay >= deadline) throw error
       await settings.wait(delay)
+      if (settings.now() >= deadline) throw error
     }
   }
 }
 
-// Same contract, every request retried with jittered exponential backoff
+// Same contract, every request retried with jittered exponential backoff. The wrapped service
+// cannot be told how much time is left, so the budget only bounds the waits between tries.
 export function withRetry(service: WeatherService, options: RetryOptions = {}): WeatherService {
   return {
     getForecast(cityId) {

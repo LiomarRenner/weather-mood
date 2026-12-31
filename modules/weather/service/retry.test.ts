@@ -12,7 +12,7 @@ const OTHER_BASE_DELAY_MS = 50
 const OTHER_BASE_THIRD_DELAY_MS = 200
 const TWO_FAILURES = 2
 const THREE_ATTEMPTS = 3
-// random() just below 1 keeps the jittered wait at (almost) the full backoff
+// random() returning 1 (never true of Math.random) makes the jittered wait the full backoff
 const NO_JITTER = { random: () => 1 } as const
 const SECOND_MS = 1000
 const RETRY_AFTER_S = 3
@@ -60,7 +60,7 @@ describe('withRetry (with the mock service)', () => {
     const clock = recordingWait()
     const mock = createMockWeatherService({ latencyMs: 0, shouldFail: true })
     const getForecast = vi.spyOn(mock, 'getForecast')
-    const service = withRetry(mock, { attempts: THREE_ATTEMPTS, baseDelayMs: BASE_DELAY_MS, wait: clock.wait })
+    const service = withRetry(mock, { attempts: THREE_ATTEMPTS, baseDelayMs: BASE_DELAY_MS, wait: clock.wait, ...NO_JITTER })
 
     await expect(service.getForecast('london')).rejects.toThrow('Mock weather request failed for london')
     expect(getForecast).toHaveBeenCalledTimes(THREE_ATTEMPTS)
@@ -82,7 +82,7 @@ describe('retryWithBackoff', () => {
     const task = vi.fn().mockRejectedValue(new Error('Socket closed'))
     const clock = recordingWait()
 
-    await expect(retryWithBackoff(task, { attempts: THREE_ATTEMPTS, wait: clock.wait })).rejects.toThrow('Socket closed')
+    await expect(retryWithBackoff(task, { attempts: THREE_ATTEMPTS, wait: clock.wait, ...NO_JITTER })).rejects.toThrow('Socket closed')
     expect(task).toHaveBeenCalledTimes(THREE_ATTEMPTS)
     expect(clock.delays).toHaveLength(TWO_FAILURES)
   })
@@ -127,6 +127,11 @@ describe('parseRetryAfter', () => {
     expect(parseRetryAfter(null, NOW_MS)).toBeUndefined()
     expect(parseRetryAfter('soon', NOW_MS)).toBeUndefined()
     expect(parseRetryAfter('-5', NOW_MS)).toBeUndefined()
+    expect(parseRetryAfter('a 1', NOW_MS)).toBeUndefined()
+  })
+
+  it('accepts only the IMF-fixdate form of a date', () => {
+    expect(parseRetryAfter('Fri Jan  1 12:00:03 2027', NOW_MS)).toBeUndefined()
   })
 })
 
@@ -169,6 +174,26 @@ describe('retryWithBackoff total budget', () => {
     await expect(retryWithBackoff(task, {
       attempts: THREE_ATTEMPTS, baseDelayMs: BASE_DELAY_MS, totalTimeoutMs: BUDGET_MS, now: clock.now, wait: clock.wait, ...NO_JITTER,
     })).rejects.toThrow('Socket closed')
+    expect(task).toHaveBeenCalledOnce()
+  })
+
+  it('stops when the wait itself ran past the budget', async () => {
+    const clock = fakeClock()
+    const task = vi.fn().mockRejectedValue(new Error('Socket closed'))
+    // A timer that fires late: the wait takes the whole budget
+    function lateWait(): Promise<void> {
+      return clock.wait(BUDGET_MS)
+    }
+
+    await expect(retryWithBackoff(task, { totalTimeoutMs: BUDGET_MS, now: clock.now, wait: lateWait, ...NO_JITTER })).rejects.toThrow('Socket closed')
+    expect(task).toHaveBeenCalledOnce()
+  })
+
+  it('fails at once when Retry-After fits the cap but not the budget', async () => {
+    const clock = fakeClock()
+    const task = vi.fn().mockRejectedValue(new WeatherRequestError('Too many', true, { retryAfterMs: RETRY_AFTER_S * SECOND_MS }))
+
+    await expect(retryWithBackoff(task, { totalTimeoutMs: BUDGET_MS, now: clock.now, wait: clock.wait })).rejects.toThrow('Too many')
     expect(task).toHaveBeenCalledOnce()
   })
 

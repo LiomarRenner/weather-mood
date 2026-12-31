@@ -53,12 +53,11 @@ export function isRetryableStatus(status: number): boolean {
   return status === TOO_MANY_REQUESTS || status >= SERVER_ERROR_MIN
 }
 
-// A 429 carries the wait the server asked for, so the retry honors it
+// A 429 or 503 may say how long to wait (Retry-After); the retry honors it
 function responseError(response: Response, now: () => number): WeatherRequestError {
-  const retryAfterMs = response.status === TOO_MANY_REQUESTS
-    ? parseRetryAfter(response.headers.get('Retry-After'), now())
-    : undefined
-  return new WeatherRequestError(`Open-Meteo responded ${response.status}`, isRetryableStatus(response.status), { retryAfterMs })
+  const retryable = isRetryableStatus(response.status)
+  const retryAfterMs = retryable ? parseRetryAfter(response.headers.get('Retry-After'), now()) : undefined
+  return new WeatherRequestError(`Open-Meteo responded ${response.status}`, retryable, { retryAfterMs })
 }
 
 type FetchContext = {
@@ -93,7 +92,9 @@ async function fetchForecast(url: string, context: FetchContext): Promise<OpenMe
 export function createOpenMeteoWeatherService(options: OpenMeteoServiceOptions = {}): WeatherService {
   const request: FetchLike = options.fetch ?? fetch
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
+  // One clock for the budget and for Retry-After dates
   const now = options.retry?.now ?? Date.now
+  const retry = { ...options.retry, now }
 
   return {
     getForecast(cityId: CityId) {
@@ -102,7 +103,7 @@ export function createOpenMeteoWeatherService(options: OpenMeteoServiceOptions =
       const url = buildForecastUrl(city)
       return retryWithBackoff(function ({ remainingMs }) {
         return fetchForecast(url, { request, timeoutMs: Math.min(timeoutMs, remainingMs), now })
-      }, options.retry)
+      }, retry)
     },
   }
 }
