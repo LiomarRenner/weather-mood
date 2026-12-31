@@ -16,10 +16,15 @@ export function createStyles(theme: ThemeTokens) {
       alignItems: 'center',
       backgroundColor: theme.colors.background,
     },
-    // No flex here: inside the horizontal scroll content flex would grow the page to an
-    // unbounded width. The size comes from the pager (window width x measured height).
-    page: {
-      justifyContent: 'center',
+    // The page itself has no flex: inside the horizontal scroll content flex would grow it to
+    // an unbounded width. Its size comes from the pager (window width x measured height).
+    // Free space split 1:2 above and below, so the content sits at the optical center
+    // (upper third) instead of the geometric one
+    pageSpaceAbove: {
+      flex: 1,
+    },
+    pageSpaceBelow: {
+      flex: 2,
     },
     row: {
       flexDirection: 'row',
@@ -28,13 +33,12 @@ export function createStyles(theme: ThemeTokens) {
     temperature: {
       alignSelf: 'flex-start',
     },
+    // Set apart by space and surface, not by a border
     details: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       backgroundColor: theme.colors.surface,
-      borderColor: theme.colors.border,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderRadius: theme.spacing.md,
+      borderRadius: theme.radius.md,
     },
     detailItem: {
       flex: 1,
@@ -44,9 +48,11 @@ export function createStyles(theme: ThemeTokens) {
       textAlign: 'center',
     },
     retryButton: {
+      minHeight: theme.size.minTouchTarget,
+      justifyContent: 'center',
       borderColor: theme.colors.tint,
       borderWidth: StyleSheet.hairlineWidth,
-      borderRadius: theme.spacing.lg,
+      borderRadius: theme.radius.full,
     },
     indicator: {
       flexDirection: 'row',
@@ -60,7 +66,7 @@ export function createStyles(theme: ThemeTokens) {
       backgroundColor: theme.colors.surface,
       borderColor: theme.colors.border,
       borderWidth: StyleSheet.hairlineWidth,
-      borderRadius: theme.spacing.md,
+      borderRadius: theme.radius.md,
       overflow: 'hidden',
     },
     // No fixed height: rows grow with the system font scale
@@ -81,7 +87,7 @@ export function createStyles(theme: ThemeTokens) {
     },
     dot: {
       height: theme.spacing.sm,
-      borderRadius: theme.spacing.xs,
+      borderRadius: theme.radius.full,
       backgroundColor: theme.colors.tint,
     },
   })
