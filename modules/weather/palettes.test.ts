@@ -28,7 +28,9 @@ describe('CONDITION_PALETTES', () => {
     }
   }
 
-  // The inactive pager dot is the tint at opacity.inactive over the page background
+  // The inactive pager dot at rest: the tint at opacity.inactive over the page background.
+  // Palettes override only colors; opacity comes from the shared tokens of every theme.
+  // While dragging, the background is a blend of two pages for a moment; that is not covered.
   const themes = { ...CONDITION_PALETTES, defaultLight: DefaultLightTheme, defaultDark: DefaultDarkTheme }
   for (const [name, theme] of Object.entries(themes)) {
     it(`${name}: the inactive pager dot meets 3:1 against the background`, () => {

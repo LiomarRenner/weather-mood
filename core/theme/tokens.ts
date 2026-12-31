@@ -50,7 +50,7 @@ readonly typography: {
     readonly full: number // Pills and dots: any value past half the height rounds the ends
   }
   readonly size: {
-    readonly minTouchTarget: number // Apple HIG 44 pt; above the 24 px of WCAG 2.5.8
+    readonly minTouchTarget: number // Apple HIG 44 pt (Android suggests 48 dp); above the 24 px of WCAG 2.5.8
   }
   readonly opacity: {
     readonly pressed: number

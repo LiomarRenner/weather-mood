@@ -47,6 +47,7 @@ const HEX_CHANNEL_DIGITS = 2
 
 // The color seen when foreground is drawn at the given opacity over background
 export function blendColors(foreground: string, background: string, alpha: number): string {
+  if (!(alpha >= 0 && alpha <= 1)) throw new Error(`Expected an opacity from 0 to 1, received ${alpha}`)
   const front = parseHexColor(foreground)
   const back = parseHexColor(background)
   const channels = front.map(function (value, index) {

@@ -5,6 +5,7 @@ const MAX_RATIO = 21
 const REFERENCE_GRAY_RATIO = 4.54
 const REFERENCE_PRECISION = 2
 const HALF = 0.5
+const OVER_OPAQUE = 1.2
 
 describe('relativeLuminance', () => {
   it('returns 0 for black and 1 for white', () => {
@@ -45,5 +46,10 @@ describe('blendColors', () => {
 
   it('mixes each channel by the opacity', () => {
     expect(blendColors('#000000', '#ffffff', HALF)).toBe('#808080')
+  })
+
+  it('rejects an opacity outside 0 to 1', () => {
+    expect(() => blendColors('#000000', '#ffffff', OVER_OPAQUE)).toThrow()
+    expect(() => blendColors('#000000', '#ffffff', Number.NaN)).toThrow()
   })
 })
