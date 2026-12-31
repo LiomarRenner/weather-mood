@@ -8,16 +8,16 @@
 # update EXPECTED_SHA256 with the hashes it prints.
 #
 # Usage: scripts/fonts/build-bricolage.sh
-# Needs: curl, python3 with the venv module (python3-venv on Debian and Ubuntu),
-# and sha256sum or shasum (macOS).
+# Needs: see lib.sh.
 set -euo pipefail
+
+# shellcheck source=scripts/fonts/lib.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # google/fonts commit and checksum of the source file
 readonly SOURCE_COMMIT='f2b2c93db528b83e98aba39a5d17ca0decd5ca63'
 readonly SOURCE_SHA256='413e7357809ddd12fd80a96a8a396de0e401638d4acd3cb3e37532f0472ac682'
 readonly SOURCE_URL="https://raw.githubusercontent.com/google/fonts/${SOURCE_COMMIT}/ofl/bricolagegrotesque/BricolageGrotesque%5Bopsz,wdth,wght%5D.ttf"
-readonly FONTTOOLS_WHEEL='https://files.pythonhosted.org/packages/90/27/45f8957c3132917f91aaa56b700bcfc2396be1253f685bd5c68529b6f610/fonttools-4.57.0-py3-none-any.whl'
-readonly FONTTOOLS_SHA256='3122c604a675513c68bd24c6a8f9091f1c2376d18e8f5fe5a101746c81b3e98f'
 
 # All axes pinned: each output is a static font. --no-recalc-timestamp keeps the
 # source timestamp, so the same input always builds the same bytes.
@@ -32,22 +32,7 @@ f11ff5dd8382b280f442949b5c37ef9e13447c6a66da814fd52a0b68c403ca18  BricolageGrote
 6aebc23e4a097b41310341a883e42974ac74edbb94e3b46e83d992becf6bc02a  BricolageGrotesque-Bold.ttf
 bad16625a118731d72d4d3cc700ab5e46c2d825edd52c16c04187a17f50f4c1e  BricolageGrotesque-Display.ttf'
 
-fail() {
-  echo "build-bricolage: $*" >&2
-  exit 1
-}
-
-sha256() {
-  if command -v sha256sum >/dev/null; then sha256sum "$@"; else shasum -a 256 "$@"; fi
-}
-
-# verify FILE HASH: stop with a clear message when the download is not the pinned one
-verify() {
-  [ "$(sha256 "$1" | cut -d ' ' -f 1)" = "$2" ] || fail "checksum mismatch for ${1##*/}"
-}
-
-command -v curl >/dev/null || fail 'curl is required'
-python3 -c 'import venv, ensurepip' 2>/dev/null || fail 'python3 with the venv module is required (python3-venv on Debian and Ubuntu)'
+require_tools
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 out_dir="${repo_root}/assets/fonts"
@@ -60,11 +45,7 @@ source_font="${work_dir}/BricolageGrotesque-Variable.ttf"
 curl --fail --silent --show-error --location --output "${source_font}" "${SOURCE_URL}"
 verify "${source_font}" "${SOURCE_SHA256}"
 
-python3 -m venv "${work_dir}/venv"
-wheel="${work_dir}/${FONTTOOLS_WHEEL##*/}"
-curl --fail --silent --show-error --location --output "${wheel}" "${FONTTOOLS_WHEEL}"
-verify "${wheel}" "${FONTTOOLS_SHA256}"
-"${work_dir}/venv/bin/pip" install --quiet --no-deps --no-index "${wheel}"
+install_fonttools "${work_dir}"
 
 build_instance() {
   local name="$1" weight="$2" opsz="$3"
@@ -86,4 +67,4 @@ if [ "$(sort <<<"${actual}")" != "$(sort <<<"${EXPECTED_SHA256}")" ]; then
   fail 'output differs from EXPECTED_SHA256; nothing was written to assets/fonts'
 fi
 mv "${build_dir}"/BricolageGrotesque-*.ttf "${out_dir}/"
-echo "build-bricolage: four instances written to assets/fonts"
+echo "${0##*/}: four instances written to assets/fonts"
