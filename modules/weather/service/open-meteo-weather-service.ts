@@ -21,7 +21,8 @@ const DAILY_FIELDS = [
 ] as const
 
 export const FORECAST_DAYS = 7
-const DEFAULT_TIMEOUT_MS = 10_000
+// 3 tries of 6 s plus the backoff fit the 20 s budget (RetryOptions.totalTimeoutMs)
+const DEFAULT_TIMEOUT_MS = 6000
 const TOO_MANY_REQUESTS = 429
 const SERVER_ERROR_MIN = 500
 
