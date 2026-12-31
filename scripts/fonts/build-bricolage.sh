@@ -5,7 +5,7 @@
 #
 # The output is committed: nobody needs to run this to clone and run the app.
 # Run it again only to change an instance or update the source font; then
-# update EXPECTED_SHA256 with the hashes it prints.
+# update FONT_SHA256 in lib.sh with the hashes it prints.
 #
 # Usage: scripts/fonts/build-bricolage.sh
 # Needs: see lib.sh.
@@ -25,12 +25,6 @@ readonly SOURCE_URL="https://raw.githubusercontent.com/google/fonts/${SOURCE_COM
 readonly TEXT_OPSZ=14
 readonly DISPLAY_OPSZ=96
 readonly WIDTH=100
-
-# Hashes of the committed output; the build fails if it produces anything else
-readonly EXPECTED_SHA256='6b29f6af01a4a5fbdddb7dd85fdc1323357f22cf770d600e1149b20f31a08b67  BricolageGrotesque-Regular.ttf
-f11ff5dd8382b280f442949b5c37ef9e13447c6a66da814fd52a0b68c403ca18  BricolageGrotesque-Medium.ttf
-6aebc23e4a097b41310341a883e42974ac74edbb94e3b46e83d992becf6bc02a  BricolageGrotesque-Bold.ttf
-bad16625a118731d72d4d3cc700ab5e46c2d825edd52c16c04187a17f50f4c1e  BricolageGrotesque-Display.ttf'
 
 require_tools
 
@@ -62,9 +56,9 @@ build_instance Display 800 "${DISPLAY_OPSZ}"
 
 # Built in a temporary folder: assets/fonts changes only when all four match
 actual="$(cd "${build_dir}" && sha256 BricolageGrotesque-*.ttf)"
-if [ "$(sort <<<"${actual}")" != "$(sort <<<"${EXPECTED_SHA256}")" ]; then
+if [ "$(sort <<<"${actual}")" != "$(sort <<<"${FONT_SHA256}")" ]; then
   echo "${actual}" >&2
-  fail 'output differs from EXPECTED_SHA256; nothing was written to assets/fonts'
+  fail 'output differs from FONT_SHA256 in lib.sh; nothing was written to assets/fonts'
 fi
 mv "${build_dir}"/BricolageGrotesque-*.ttf "${out_dir}/"
 echo "${0##*/}: four instances written to assets/fonts"

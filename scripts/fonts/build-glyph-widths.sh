@@ -20,6 +20,7 @@ output="${repo_root}/core/ui/ui-text/glyph-widths.ts"
 work_dir="$(mktemp -d)"
 trap 'rm -rf "${work_dir}"' EXIT
 
+verify_fonts "${repo_root}/assets/fonts"
 install_fonttools "${work_dir}"
 "${work_dir}/venv/bin/python" -I "${script_dir}/glyph_widths.py" "${repo_root}/assets/fonts" "${output}"
 echo "${0##*/}: wrote ${output#"${repo_root}/"}"
