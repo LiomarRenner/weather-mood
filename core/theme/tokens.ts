@@ -2,7 +2,7 @@
  * Theme tokens: the color, spacing and typography values every screen reads.
  * Palette: light theme from Material Design Blue Grey; dark theme from the
  * GitHub Primer dark color scales.
- * Typography: Cabinet Grotesk (Full Family)
+ * Typography: Bricolage Grotesque (four static instances)
  */
 
 export type ThemeTokens = {
@@ -26,17 +26,12 @@ export type ThemeTokens = {
   }
 readonly typography: {
     readonly family: {
-      readonly thin: string       // Technical details / units (e.g. °C)
-      readonly extraLight: string // Secondary text on large screens
-      readonly light: string      // Short descriptions / wind info
-      readonly regular: string    // Body copy / main reading
-      readonly medium: string     // Navigation labels / buttons
-      readonly bold: string       // Section titles / city names
-      readonly extraBold: string  // Card highlights
-      readonly black: string      // Temperatures (display)
+      readonly regular: string // Body copy, captions and labels
+      readonly medium: string  // Navigation labels and buttons
+      readonly bold: string    // Titles, city names and highlighted numbers
+      readonly display: string // Default for the display variant, the hero temperature (ExtraBold, display optical size)
     }
     readonly size: {
-      readonly tiny: number
       readonly caption: number
       readonly body: number
       readonly label: number
@@ -44,9 +39,9 @@ readonly typography: {
       readonly display: number
     }
     readonly kerning: {
-      readonly tight: number     // For weights: Black, ExtraBold (-1)
-      readonly standard: number  // For weights: Bold, Medium (-0.4)
-      readonly open: number      // For weights: Regular and lighter (0)
+      readonly tight: number     // For the display weight (-1)
+      readonly standard: number  // For the Bold and Medium weights (-0.4)
+      readonly open: number      // For the Regular weight (0)
     }
     readonly maxFontScale: number // Caps system font scaling (Dynamic Type) without disabling it
   }
@@ -76,18 +71,13 @@ const sharedTokens = {
   },
   typography: {
     family: {
-      thin: 'Cabinet-Thin',             // IDEAL: units of measure, subtle credits
-      extraLight: 'Cabinet-ExtraLight', // IDEAL: subcaptions on Retina screens
-      light: 'Cabinet-Light',           // IDEAL: supporting text (e.g. "Feels like")
-      regular: 'Cabinet-Regular',       // IDEAL: the everyday reading weight
-      medium: 'Cabinet-Medium',         // IDEAL: tab bar labels and buttons
-      bold: 'Cabinet-Bold',             // IDEAL: city name, card headers
-      extraBold: 'Cabinet-ExtraBold',   // IDEAL: secondary numbers (humidity %)
-      black: 'Cabinet-Black',           // IDEAL: main temperature (the hero)
+      regular: 'Bricolage-Regular',
+      medium: 'Bricolage-Medium',
+      bold: 'Bricolage-Bold',
+      display: 'Bricolage-Display',
     },
     size: {
-      tiny: 10,
-      caption: 12,
+      caption: 13,
       body: 16,
       label: 18,
       title: 24,

@@ -34,17 +34,17 @@ function ForecastDayRowComponent({ day, index, unit }: ForecastDayRowProps): Rea
       accessible
       accessibilityLabel={forecastDayAccessibilityLabel(day, unit)}
     >
-      <UIText variant="label" weight={day.isToday ? 'extraBold' : 'medium'} style={styles.forecastDay}>
+      <UIText variant="label" weight={day.isToday ? 'bold' : 'medium'} style={styles.forecastDay}>
         {dayLabel(day)}
       </UIText>
       <UIIcon name={CONDITION_ICONS[day.condition]} color="tint" />
       <UIView style={styles.row} gap="xs">
         <UIIcon name="drop" color="muted" size="xs" />
-        <UIText variant="caption" color="textMuted">{formatPrecipitationChance(day.precipitationChancePercent)}</UIText>
+        <UIText variant="caption" color="textMuted" numeric>{formatPrecipitationChance(day.precipitationChancePercent)}</UIText>
       </UIView>
       <UIView style={styles.forecastTemperatures} gap="sm">
-        <UIText variant="label" color="textMuted">{formatTemperature(day.minCelsius, unit)}</UIText>
-        <UIText variant="label" weight="extraBold">{formatTemperature(day.maxCelsius, unit)}</UIText>
+        <UIText variant="label" color="textMuted" numeric>{formatTemperature(day.minCelsius, unit)}</UIText>
+        <UIText variant="label" weight="bold" numeric>{formatTemperature(day.maxCelsius, unit)}</UIText>
       </UIView>
     </UIView>
   )

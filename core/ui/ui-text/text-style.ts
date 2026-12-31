@@ -1,3 +1,4 @@
+import { type TextStyle } from 'react-native'
 import { type ThemeTokens } from '@/core/theme/tokens'
 
 type Typography = ThemeTokens['typography']
@@ -13,24 +14,19 @@ export type TextStyleTokens = {
 }
 
 const DEFAULT_WEIGHT: Record<UITextVariant, UITextWeight> = {
-  display: 'black',
+  display: 'display',
   title: 'bold',
   label: 'medium',
   body: 'regular',
-  caption: 'light',
-  tiny: 'thin',
+  caption: 'regular',
 } as const
 
 // Heavier weights need tighter tracking
 const KERNING_BY_WEIGHT: Record<UITextWeight, Kerning> = {
-  black: 'tight',
-  extraBold: 'tight',
+  display: 'tight',
   bold: 'standard',
   medium: 'standard',
   regular: 'open',
-  light: 'open',
-  extraLight: 'open',
-  thin: 'open',
 } as const
 
 export function resolveTextStyle(
@@ -45,4 +41,12 @@ export function resolveTextStyle(
     fontFamily: typography.family[resolvedWeight],
     letterSpacing: typography.kerning[KERNING_BY_WEIGHT[resolvedWeight]],
   }
+}
+
+type FontVariant = NonNullable<TextStyle['fontVariant']>[number]
+
+// Tabular figures added to whatever font variants the caller already asked for
+export function withTabularNums(fontVariant?: readonly FontVariant[]): FontVariant[] {
+  const variants = fontVariant ?? []
+  return variants.includes('tabular-nums') ? [...variants] : [...variants, 'tabular-nums']
 }

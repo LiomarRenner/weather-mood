@@ -30,15 +30,11 @@ startWeatherTheme()
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    // Cabinet Grotesk (local files)
-    'Cabinet-Thin': require('../assets/fonts/CabinetGrotesk-Thin.otf'),
-    'Cabinet-ExtraLight': require('../assets/fonts/CabinetGrotesk-Extralight.otf'),
-    'Cabinet-Light': require('../assets/fonts/CabinetGrotesk-Light.otf'),
-    'Cabinet-Regular': require('../assets/fonts/CabinetGrotesk-Regular.otf'),
-    'Cabinet-Medium': require('../assets/fonts/CabinetGrotesk-Medium.otf'),
-    'Cabinet-Bold': require('../assets/fonts/CabinetGrotesk-Bold.otf'),
-    'Cabinet-ExtraBold': require('../assets/fonts/CabinetGrotesk-Extrabold.otf'),
-    'Cabinet-Black': require('../assets/fonts/CabinetGrotesk-Black.otf'),
+    // Bricolage Grotesque: static instances built by scripts/fonts/build-bricolage.sh
+    'Bricolage-Regular': require('../assets/fonts/BricolageGrotesque-Regular.ttf'),
+    'Bricolage-Medium': require('../assets/fonts/BricolageGrotesque-Medium.ttf'),
+    'Bricolage-Bold': require('../assets/fonts/BricolageGrotesque-Bold.ttf'),
+    'Bricolage-Display': require('../assets/fonts/BricolageGrotesque-Display.ttf'),
   })
 
   // Expo Router uses Error Boundaries to catch errors in the navigation tree.
