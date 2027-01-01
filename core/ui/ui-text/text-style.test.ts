@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { DefaultLightTheme } from '@/core/theme/tokens'
-import { maxFontScaleFor, resolveTextStyle, withTabularNums } from './text-style'
+import { effectiveMaxFontScale, maxFontScaleFor, resolveTextStyle, withTabularNums } from './text-style'
 import { columnWidth } from './text-width'
 
 const { typography } = DefaultLightTheme
 const LARGEST_SYSTEM_FONT_SCALE = 2
 const TEXT_MAX_FONT_SCALE = 2
+const LOWER_CAP = 1.5
+const HIGHER_CAP = 3
 
 describe('resolveTextStyle', () => {
   it('uses the variant default weight', () => {
@@ -42,6 +44,21 @@ describe('maxFontScaleFor', () => {
 
     expect(atLargest).toBe(atCap)
     expect(atLargest).toBeGreaterThan(atDefault)
+  })
+})
+
+describe('effectiveMaxFontScale', () => {
+  it('keeps a lower cap from the caller', () => {
+    expect(effectiveMaxFontScale(TEXT_MAX_FONT_SCALE, LOWER_CAP)).toBe(LOWER_CAP)
+  })
+
+  it('never lets the caller raise the variant cap', () => {
+    expect(effectiveMaxFontScale(TEXT_MAX_FONT_SCALE, HIGHER_CAP)).toBe(TEXT_MAX_FONT_SCALE)
+  })
+
+  it('uses the variant cap when the caller sets none, or zero, which would mean no limit', () => {
+    expect(effectiveMaxFontScale(TEXT_MAX_FONT_SCALE)).toBe(TEXT_MAX_FONT_SCALE)
+    expect(effectiveMaxFontScale(TEXT_MAX_FONT_SCALE, 0)).toBe(TEXT_MAX_FONT_SCALE)
   })
 })
 
