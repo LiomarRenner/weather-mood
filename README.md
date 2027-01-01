@@ -42,6 +42,7 @@ The Forecast tab lists the next 7 days of the city selected on the home tab: day
 
 - **Semantic tokens** for colors, spacing and typography, typed as `readonly` ([`core/theme/tokens.ts`](core/theme/tokens.ts))
 - **Light and dark themes** following the system color scheme, overridable app-wide (the weather palettes use this)
+- **Palette scopes:** the frame (background, tab bar, page dots, status bar) follows the global theme; each home page draws inside a `PaletteScope` with its own city's palette, so a page never re-renders when the global theme changes ([`core/theme/palette-scope.tsx`](core/theme/palette-scope.tsx))
 - **No magic numbers:** every size, spacing and color comes from a token, enforced by ESLint
 - **Weight through font family**, never `fontWeight` — each Bricolage Grotesque instance is its own family token
 - **`UIIcon`:** a single icon registry with token-based sizes and colors ([`core/ui/ui-icon`](core/ui/ui-icon))
