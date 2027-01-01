@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { DefaultLightTheme } from '@/core/theme/tokens'
-import { resolveTextStyle, withTabularNums } from './text-style'
+import { maxFontScaleFor, resolveTextStyle, withTabularNums } from './text-style'
+import { columnWidth } from './text-width'
 
 const { typography } = DefaultLightTheme
+const LARGEST_SYSTEM_FONT_SCALE = 2
+const TEXT_MAX_FONT_SCALE = 2
 
 describe('resolveTextStyle', () => {
   it('uses the variant default weight', () => {
@@ -24,6 +27,21 @@ describe('resolveTextStyle', () => {
     expect(resolveTextStyle(typography, 'body').letterSpacing).toBe(typography.kerning.open)
     expect(resolveTextStyle(typography, 'body', 'display').letterSpacing).toBe(typography.kerning.tight)
     expect(resolveTextStyle(typography, 'display', 'bold').letterSpacing).toBe(typography.kerning.standard)
+  })
+})
+
+describe('maxFontScaleFor', () => {
+  it('stops the hero from growing past its cap at the largest system font size', () => {
+    const hero = { texts: ['100°'], weight: 'display', letterSpacing: 0 } as const
+    const fontSize = typography.size.display
+    const maxFontScale = maxFontScaleFor(typography, 'display')
+
+    const atLargest = columnWidth({ ...hero, fontSize, fontScale: LARGEST_SYSTEM_FONT_SCALE, maxFontScale })
+    const atCap = columnWidth({ ...hero, fontSize, fontScale: maxFontScale, maxFontScale })
+    const atDefault = columnWidth({ ...hero, fontSize, fontScale: 1, maxFontScale })
+
+    expect(atLargest).toBe(atCap)
+    expect(atLargest).toBeGreaterThan(atDefault)
   })
 })
 

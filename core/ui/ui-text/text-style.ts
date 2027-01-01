@@ -43,6 +43,11 @@ export function resolveTextStyle(
   }
 }
 
+// Largest system font scale a variant follows; a caller may pass a lower cap of its own
+export function maxFontScaleFor(typography: Typography, variant: UITextVariant): number {
+  return typography.maxFontScale[variant]
+}
+
 type FontVariant = NonNullable<TextStyle['fontVariant']>[number]
 
 // Tabular figures added to whatever font variants the caller already asked for

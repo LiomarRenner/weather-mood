@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { StyleSheet, Text } from 'react-native'
 import { useTheme } from '@/core/theme'
-import { resolveTextStyle, withTabularNums } from './text-style'
+import { maxFontScaleFor, resolveTextStyle, withTabularNums } from './text-style'
 import { type UITextProps } from './types'
 
 export function UIText({
@@ -26,7 +26,7 @@ export function UIText({
   return (
     <Text
       accessibilityRole="text"
-      maxFontSizeMultiplier={typography.maxFontScale}
+      maxFontSizeMultiplier={maxFontScaleFor(typography, variant)}
       {...props}
       style={[textStyle, style, numericStyle]}
     />
