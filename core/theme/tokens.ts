@@ -43,7 +43,14 @@ readonly typography: {
       readonly standard: number  // For the Bold and Medium weights (-0.4)
       readonly open: number      // For the Regular weight (0)
     }
-    readonly maxFontScale: number // Caps system font scaling (Dynamic Type) without disabling it
+    // Caps system font scaling (Dynamic Type) per variant without disabling it
+    readonly maxFontScale: {
+      readonly caption: number
+      readonly body: number
+      readonly label: number
+      readonly title: number
+      readonly display: number
+    }
   }
   readonly radius: {
     readonly md: number   // Cards and lists
@@ -96,7 +103,14 @@ const sharedTokens = {
       standard: -0.4,
       open: 0,
     },
-    maxFontScale: 1.3,
+    // The hero temperature already fills the width at 1x; every other text may double
+    maxFontScale: {
+      caption: 2,
+      body: 2,
+      label: 2,
+      title: 2,
+      display: 1.2,
+    },
   },
   radius: {
     md: 16,

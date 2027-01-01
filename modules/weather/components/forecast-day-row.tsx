@@ -5,7 +5,6 @@ import { UIText, type UITextVariant, type UITextWeight } from '@/core/ui/ui-text
 import { UIView } from '@/core/ui/ui-view'
 import {
   dayLabel,
-  FORECAST_ROW_MAX_FONT_SCALE,
   type ForecastRowLayout,
   forecastDayAccessibilityLabel,
   formatCompactTemperature,
@@ -54,7 +53,6 @@ function ForecastDayRowComponent({ day, index, unit, columns }: ForecastDayRowPr
     <UIText
       variant="label"
       weight={day.isToday ? 'bold' : 'medium'}
-      maxFontSizeMultiplier={FORECAST_ROW_MAX_FONT_SCALE}
       // Shrinks a long day name rather than breaking it mid-word
       numberOfLines={1}
       adjustsFontSizeToFit
@@ -74,7 +72,6 @@ function ForecastDayRowComponent({ day, index, unit, columns }: ForecastDayRowPr
           color="textMuted"
           numeric
           numberOfLines={1}
-          maxFontSizeMultiplier={FORECAST_ROW_MAX_FONT_SCALE}
           style={[styles.forecastNumber, columns.precipitation]}
         >
           {formatPrecipitationChance(day.precipitationChancePercent)}
@@ -90,7 +87,6 @@ function ForecastDayRowComponent({ day, index, unit, columns }: ForecastDayRowPr
         color="textMuted"
         numeric
         numberOfLines={1}
-        maxFontSizeMultiplier={FORECAST_ROW_MAX_FONT_SCALE}
         style={[styles.forecastNumber, columns.min]}
       >
         {formatCompactTemperature(day.minCelsius, unit)}
@@ -100,7 +96,6 @@ function ForecastDayRowComponent({ day, index, unit, columns }: ForecastDayRowPr
         weight={FORECAST_COLUMN_TEXT.max.weight}
         numeric
         numberOfLines={1}
-        maxFontSizeMultiplier={FORECAST_ROW_MAX_FONT_SCALE}
         style={[styles.forecastNumber, columns.max]}
       >
         {formatCompactTemperature(day.maxCelsius, unit)}

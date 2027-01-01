@@ -2,10 +2,10 @@ import { type ReactNode, useMemo } from 'react'
 import { ScrollView, useWindowDimensions } from 'react-native'
 import { useTheme, useThemedStyles } from '@/core/theme'
 import { UIText } from '@/core/ui/ui-text'
-import { resolveTextStyle } from '@/core/ui/ui-text/text-style'
+import { maxFontScaleFor, resolveTextStyle } from '@/core/ui/ui-text/text-style'
 import { columnWidth } from '@/core/ui/ui-text/text-width'
 import { UIView } from '@/core/ui/ui-view'
-import { FORECAST_ROW_MAX_FONT_SCALE, forecastColumnTexts, forecastTitle, layoutForFontScale } from './commands'
+import { forecastColumnTexts, forecastTitle, layoutForFontScale } from './commands'
 import { FORECAST_COLUMN_TEXT, type ForecastColumns, ForecastDayRow } from './components/forecast-day-row'
 import { ForecastEmpty, WeatherError, WeatherLoading } from './components/weather-status'
 import { createStyles } from './styles'
@@ -29,7 +29,7 @@ function numericColumn(texts: readonly string[], text: ColumnText, scale: { typo
     weight: text.weight,
     letterSpacing,
     fontScale: scale.fontScale,
-    maxFontScale: FORECAST_ROW_MAX_FONT_SCALE,
+    maxFontScale: maxFontScaleFor(scale.typography, text.variant),
   })
   return { minWidth }
 }

@@ -43,6 +43,17 @@ export function resolveTextStyle(
   }
 }
 
+// Largest system font scale a variant follows; a caller may pass a lower cap of its own
+export function maxFontScaleFor(typography: Typography, variant: UITextVariant): number {
+  return typography.maxFontScale[variant]
+}
+
+// The cap a text applies: a caller's own cap counts only when it is lower. React Native reads 0 as
+// "no limit", so zero, negative and missing values fall back to the variant's cap
+export function effectiveMaxFontScale(variantCap: number, requested?: number | null): number {
+  return requested != null && requested > 0 ? Math.min(requested, variantCap) : variantCap
+}
+
 type FontVariant = NonNullable<TextStyle['fontVariant']>[number]
 
 // Tabular figures added to whatever font variants the caller already asked for

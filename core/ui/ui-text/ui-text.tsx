@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { StyleSheet, Text } from 'react-native'
 import { useTheme } from '@/core/theme'
-import { resolveTextStyle, withTabularNums } from './text-style'
+import { effectiveMaxFontScale, maxFontScaleFor, resolveTextStyle, withTabularNums } from './text-style'
 import { type UITextProps } from './types'
 
 export function UIText({
@@ -10,6 +10,7 @@ export function UIText({
   color = 'text',
   numeric = false,
   style,
+  maxFontSizeMultiplier,
   ...props
 }: UITextProps): ReactNode {
   const { typography, colors } = useTheme()
@@ -26,8 +27,9 @@ export function UIText({
   return (
     <Text
       accessibilityRole="text"
-      maxFontSizeMultiplier={typography.maxFontScale}
       {...props}
+      // A caller may lower the variant's cap, never raise it
+      maxFontSizeMultiplier={effectiveMaxFontScale(maxFontScaleFor(typography, variant), maxFontSizeMultiplier)}
       style={[textStyle, style, numericStyle]}
     />
   )

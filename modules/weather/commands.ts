@@ -237,8 +237,6 @@ export function pagerAlignmentOffset({
 
 // --- Forecast row layout ---
 
-// Row text grows up to twice its size; past that it would not fit a phone in two lines
-export const FORECAST_ROW_MAX_FONT_SCALE = 2
 // From this system font scale on, one line no longer fits the day, icon, rain and temperatures
 const FORECAST_ROW_STACKED_FROM_SCALE = 1.3
 
