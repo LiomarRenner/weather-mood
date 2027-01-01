@@ -26,8 +26,21 @@ function DetailItem({ icon, label, value, spokenValue = value }: DetailItemProps
   return (
     <UIView style={styles.detailItem} gap="xs" accessible accessibilityLabel={`${label}, ${spokenValue}`}>
       <UIIcon name={icon} color="tint" size="sm" />
-      <UIText variant="caption" color="textMuted" maxFontSizeMultiplier={DETAIL_MAX_FONT_SCALE}>{label}</UIText>
-      <UIText variant="label" weight="bold" numeric maxFontSizeMultiplier={DETAIL_MAX_FONT_SCALE}>{value}</UIText>
+      <UIText variant="caption" color="textMuted" maxFontSizeMultiplier={DETAIL_MAX_FONT_SCALE} style={styles.detailText}>
+        {label}
+      </UIText>
+      {/* One line always: at large sizes on a narrow phone, "100 km/h" shrinks instead of breaking at the slash */}
+      <UIText
+        variant="label"
+        weight="bold"
+        numeric
+        maxFontSizeMultiplier={DETAIL_MAX_FONT_SCALE}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        style={styles.detailText}
+      >
+        {value}
+      </UIText>
     </UIView>
   )
 }
