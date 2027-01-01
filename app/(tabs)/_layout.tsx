@@ -36,6 +36,8 @@ export default function TabLayout (): ReactNode {
       <Tabs
         screenOptions={{
           headerShown: false,
+          // A tab out of focus stops re-rendering (theme and city changes) until it is shown again
+          freezeOnBlur: true,
           tabBarActiveTintColor: colors.tint,
           tabBarInactiveTintColor: colors.iconDefault,
           // No fixed height: the tab bar adds the bottom safe area inset and grows with its label
