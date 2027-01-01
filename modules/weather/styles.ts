@@ -16,6 +16,12 @@ export function createStyles(theme: ThemeTokens) {
       alignItems: 'center',
       backgroundColor: theme.colors.background,
     },
+    // At least the page height, so the spacers below can center short content; taller content scrolls
+    pageContent: {
+      flexGrow: 1,
+      paddingHorizontal: theme.spacing.lg,
+      paddingVertical: theme.spacing.xl,
+    },
     // The page itself has no flex: inside the horizontal scroll content flex would grow it to
     // an unbounded width. Its size comes from the pager (window width x measured height).
     // Free space split 1:2 above and below, so the content sits at the optical center
