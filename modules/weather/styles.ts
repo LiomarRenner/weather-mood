@@ -50,6 +50,13 @@ export function createStyles(theme: ThemeTokens) {
       flex: 1,
       alignItems: 'center',
     },
+    // Full column width, centered. Sized to its own text, the value's box measured 70.5 dp for a
+    // 70.9 dp line on Android, which wrapped the last letter out of sight ("24 km/h" showed as
+    // "24 km/"); a box as wide as the column leaves room to spare
+    detailText: {
+      alignSelf: 'stretch',
+      textAlign: 'center',
+    },
     centeredText: {
       textAlign: 'center',
     },
