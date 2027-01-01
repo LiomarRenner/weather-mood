@@ -8,6 +8,9 @@ import { formatHumidity, formatTemperature, formatVisibleTemperature, formatWind
 import { createStyles } from '../styles'
 import { type CurrentWeather, type UnitSystem } from '../types'
 
+// Three columns still fit a phone up to 1.5x; past that the labels would break mid-word
+const DETAIL_MAX_FONT_SCALE = 1.5
+
 type DetailItemProps = {
   readonly icon: UIIconName
   readonly label: string
@@ -23,8 +26,8 @@ function DetailItem({ icon, label, value, spokenValue = value }: DetailItemProps
   return (
     <UIView style={styles.detailItem} gap="xs" accessible accessibilityLabel={`${label}, ${spokenValue}`}>
       <UIIcon name={icon} color="tint" size="sm" />
-      <UIText variant="caption" color="textMuted">{label}</UIText>
-      <UIText variant="label" weight="bold" numeric>{value}</UIText>
+      <UIText variant="caption" color="textMuted" maxFontSizeMultiplier={DETAIL_MAX_FONT_SCALE}>{label}</UIText>
+      <UIText variant="label" weight="bold" numeric maxFontSizeMultiplier={DETAIL_MAX_FONT_SCALE}>{value}</UIText>
     </UIView>
   )
 }
