@@ -1,5 +1,5 @@
 import React from 'react'
-import { useTheme } from '@/core/theme'
+import { spacingTokens as spacing, useTheme } from '@/core/theme'
 import { 
   ICON_REGISTRY, 
   type UIIconProps, 
@@ -13,7 +13,7 @@ export function UIIconComponent({
   color = 'text', 
   weight = 'regular',
 }: UIIconProps) {
-  const { spacing, colors } = useTheme()
+  const { colors } = useTheme()
   const IconComponent = ICON_REGISTRY[name]
 
   if (!IconComponent) return null
