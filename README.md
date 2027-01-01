@@ -58,7 +58,7 @@ Each feature module splits its concerns into `state`, `actions` (side effects), 
 
 ## Getting started
 
-The app uses native modules (MMKV), so it runs as a **development build**. Expo Go is no longer supported.
+The app runs on iOS and Android only; there is no web target. It uses native modules (MMKV), so it runs as a **development build**. Expo Go is no longer supported.
 
 ```sh
 npm install
