@@ -27,8 +27,9 @@ type WeatherPageProps = {
 }
 
 // One city: name and condition, then the temperature with the mood line right under it,
-// then the detail row. Each page scrolls on its own when large text makes it taller than the pager. Colors come from the global theme, which follows the
+// then the detail row. Colors come from the global theme, which follows the
 // settled page; only the background behind the pager is interpolated while dragging.
+// Each page scrolls on its own when large text makes it taller than the pager.
 function WeatherPageComponent({ page, width, height }: WeatherPageProps): ReactNode {
   const styles = useThemedStyles(createStyles)
   const unit = useUnitSystem()
@@ -44,7 +45,8 @@ function WeatherPageComponent({ page, width, height }: WeatherPageProps): ReactN
   return (
     // A plain view as the list item: with the ScrollView itself as the item, the pager stopped paging on Android
     <UIView style={sizeStyle}>
-      <ScrollView contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false}>
+      {/* Keyed by city: the list recycles pages, and a recycled one would keep the last city's scroll offset */}
+      <ScrollView key={page.city.id} contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false}>
         <UIView style={styles.pageSpaceAbove} />
         <UIView gap="lg">
           <UIView gap="xs">
