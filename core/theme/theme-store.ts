@@ -20,8 +20,14 @@ function selectOverride(state: ThemeStoreState): ThemeOverride | null {
   return state.override
 }
 
-export function useThemeOverride(): ThemeOverride | null {
-  return useThemeStore(selectOverride)
+function selectNothing(): null {
+  return null
+}
+
+// With enabled false the selector always returns null, so the caller never re-renders
+// on an override change (a palette scope draws with its own palette instead)
+export function useThemeOverride(enabled = true): ThemeOverride | null {
+  return useThemeStore(enabled ? selectOverride : selectNothing)
 }
 
 // Imperative entry point for features that drive the theme (null restores the system theme)
