@@ -1,10 +1,18 @@
 import { Tabs } from 'expo-router'
 import type { ReactNode } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { StyleSheet } from 'react-native'
+import { Platform, StyleSheet } from 'react-native'
+import { tabAccessibilityLabel } from '@/core/navigation/tab-accessibility-label'
 import { useTheme, useThemedStyles, type ThemeTokens } from '@/core/theme'
 import { UIIcon } from '@/core/ui/ui-icon'
+import { type UIIconName } from '@/core/ui/ui-icon/types'
 import { UIText } from '@/core/ui/ui-text'
+
+// In tab bar order: the VoiceOver position comes from the index
+const TABS = [
+  { name: 'index', title: 'Home', icon: 'house' },
+  { name: 'forecast', title: 'Forecast', icon: 'cloud-sun' },
+] as const satisfies readonly { name: string, title: string, icon: UIIconName }[]
 
 // The bar has a fixed slot per tab: past 1.2x the label ran out of it
 const TAB_LABEL_MAX_FONT_SCALE = 1.2
@@ -39,12 +47,20 @@ export default function TabLayout (): ReactNode {
           tabBarLabel: TabLabel,
         }}
       >
-        <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: ({ color }) => (
-          <UIIcon name="house" color={color === colors.tint ? 'tint' : 'muted'} />
-        ) }} />
-        <Tabs.Screen name="forecast" options={{ title: 'Forecast', tabBarIcon: ({ color }) => (
-          <UIIcon name="cloud-sun" color={color === colors.tint ? 'tint' : 'muted'} />
-        ) }} />
+        {TABS.map(function (tab, index) {
+          const accessibilityLabel = tabAccessibilityLabel({ title: tab.title, index, count: TABS.length }, Platform.OS)
+          return (
+            <Tabs.Screen
+              key={tab.name}
+              name={tab.name}
+              options={{
+                title: tab.title,
+                ...(accessibilityLabel === undefined ? {} : { tabBarAccessibilityLabel: accessibilityLabel }),
+                tabBarIcon: ({ color }) => <UIIcon name={tab.icon} color={color === colors.tint ? 'tint' : 'muted'} />,
+              }}
+            />
+          )
+        })}
       </Tabs>
     </SafeAreaView>
   )
