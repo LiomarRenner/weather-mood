@@ -153,3 +153,7 @@ export const DefaultDarkTheme: ThemeTokens = {
     statusBar: 'light',
   },
 } as const
+
+// Spacing is the same in every theme: read it here when a component needs nothing else
+// from the theme, so it does not subscribe to theme changes
+export const spacingTokens: ThemeTokens['spacing'] = sharedTokens.spacing
